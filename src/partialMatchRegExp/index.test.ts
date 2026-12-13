@@ -830,6 +830,117 @@ describe("PartialMatchRegExp", () => {
       });
     });
 
+    describe("surrogate escapes", () => {
+      it.each(["u", "v"])(
+        "should support partial matching of an astral plane character written as two utf-16 escapes, with the %s flag (with caveat that surrogate pairs do not match independently)",
+        (flags) => {
+          const partial = new PartialMatchRegExp("^\\ud83d\\ude00suffix", flags);
+          expect(partial).toMatchPartially({
+            characters: ["😀", ..."suffix".split("")]
+          });
+          expect(partial.exec("\ud83d")).toNotMatch();
+        }
+      );
+
+      it("should support partial matching of individual surrogate code units of two utf-16 escapes, in non-unicode mode", () => {
+        const partial = new PartialMatchRegExp("^\\ud83d\\ude00suffix");
+        expect(partial).toMatchPartially({
+          characters: [..."😀".split(""), ..."suffix".split("")]
+        });
+      });
+
+      const sources = [
+        "\\ud83d\\ude00",
+        "\\uD83D\\uDE00",
+        "\\ud800\\udc00",
+        "\\udbff\\udfff",
+        "\\ud83d\\ude00?",
+        "\\ud83d\\ude00*",
+        "\\ud83d\\ude00+",
+        "\\ud83d\\ude00+?",
+        "\\ud83d\\ude00{2}",
+        "\\ud83d\\ude00{2,}",
+        "(\\ud83d\\ude00)\\1",
+        "(?=\\ud83d\\ude00).",
+        "(?!\\ud83d\\ude00).",
+        ".(?<=\\ud83d\\ude00)",
+        "[\\ud83d\\ude00]",
+        "\\ud83d\\u{de00}",
+        "\\u{d83d}\\ude00",
+        "\\ud83d\ude00",
+        "\\ud83d",
+        "\\ude00",
+        "\\ud83d+",
+        "\\ude00\\ud83d",
+        "\\ud83d\\ud83d",
+        "\\ud83d\\ud83d\\ude00",
+        "\\ud83d\\ude00\\ude00",
+        "\\ud83d\\u0061",
+        "\\ud7ff\\udc00",
+        "\\ud83d\\ue000",
+        "\\\\ud83d\\ude00"
+      ];
+      const texts = [
+        "😀",
+        "😀😀",
+        "😀😀😀",
+        "\u{10000}",
+        "\u{10ffff}",
+        "\ud83d",
+        "\ud83d\ud83d",
+        "\ud83d😀",
+        "😀\ude00",
+        "\ude00",
+        "\ude00\ude00",
+        "\ude00\ud83d",
+        "\ud83da",
+        "\ud7ff\udc00",
+        "\ud83d\ue000",
+        "\\ud83d\ude00",
+        "\ud83du{de00}",
+        "u{d83d}\ude00",
+        "a",
+        ""
+      ];
+
+      it.each(
+        ["", "i", "u", "iu", "v", "iv"].flatMap((flags) =>
+          sources.map((source) => [source, flags] as const)
+        )
+      )("matches /^%s!/%s in full exactly where native RegExp does", (source, flags) => {
+        const native = new RegExp(`^${source}!`, flags);
+        const partial = new PartialMatchRegExp(native);
+        for (const text of texts) {
+          expect(partial.exec(text + "!?")).toEqual(native.exec(text + "!?"));
+        }
+      });
+
+      it.each(["u", "v"])(
+        "applies a quantifier to the whole pair of utf-16 escapes, with the %s flag",
+        (flags) => {
+          const partial = new PartialMatchRegExp("^\\ud83d\\ude00{3}!", flags);
+          expect(partial).toMatchPartially({ characters: ["😀", "😀", "😀", "!"] });
+          expect(partial.exec("😀!")).toNotMatch();
+        }
+      );
+
+      it.each(["u", "v"])(
+        "keeps a surrogate escape and a braced one as separate code points, with the %s flag",
+        (flags) => {
+          const partial = new PartialMatchRegExp("^\\ud83d\\u{de00}", flags);
+          expect(partial).toMatchPartially({ characters: ["\ud83d"] });
+          expect(partial.exec("😀")).toNotMatch();
+        }
+      );
+
+      it("matches the characters of a braced escape after a surrogate one literally, in non-unicode mode", () => {
+        const partial = new PartialMatchRegExp("^\\ud83d\\u{de00}");
+        expect(partial).toMatchPartially({
+          characters: ["\ud83d", ..."u{de00}".split("")]
+        });
+      });
+    });
+
     it("should support partial matching of lone unicode property escape expressions", () => {
       const input = /\p{Lowercase_Letter}+suffix/u;
       const partial = new PartialMatchRegExp(input);
