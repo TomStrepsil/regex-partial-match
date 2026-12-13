@@ -49,6 +49,7 @@ import {
 const ASCII_LETTER = /[a-z]/iy;
 const TWO_HEX_DIGITS = /[0-9a-f]{2}/iy;
 const FOUR_HEX_DIGITS = /[0-9a-f]{4}/iy;
+const SURROGATE_PAIR_ESCAPE = /\\ud[89ab][0-9a-f]{2}\\ud[c-f][0-9a-f]{2}/iy;
 
 export interface Hooks {
   caret?: CaretHook;
@@ -209,9 +210,15 @@ export function walk(
                 matchesAt(source, i + 2, FOUR_HEX_DIGITS)
               ) {
                 featureMask |= Feature.unicodeEscapeSequence;
-                appendOptional(
-                  source[i + 2] === "{" ? source.indexOf("}", i) - i + 1 : 6
-                );
+                if (source[i + 2] === "{")
+                  appendOptional(source.indexOf("}", i) - i + 1);
+                else
+                  appendOptional(
+                    scope & UNICODE &&
+                      matchesAt(source, i, SURROGATE_PAIR_ESCAPE)
+                      ? 12
+                      : 6
+                  );
               } else {
                 featureMask |= Feature.otherEscape;
                 appendOptional(2);
