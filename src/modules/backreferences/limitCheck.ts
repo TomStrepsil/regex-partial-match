@@ -1,21 +1,5 @@
-import {
-  ALTERNATION,
-  START_ANCHOR,
-  closesGroup,
-  isRawLookaround,
-  isWordBoundaryAtom,
-  opensGroup
-} from "../../partialMatchRegExp/atomSyntax.ts";
-import {
-  FLAGS_IRRELEVANT_TO_REBUILD,
-  MAY_MATCH_A_STRING
-} from "../../partialMatchRegExp/constants.ts";
-import {
-  isBackreference,
-  type Backreference,
-  type CaptureRead
-} from "../../partialMatchRegExp/part.ts";
-import { isQuantifier } from "../../partialMatchRegExp/quantifier.ts";
+import type { Backreference } from "../../partialMatchRegExp/part.ts";
+import capturesEndOf, { type CapturesEnd } from "./capturesEnd.ts";
 import { lowestExactLimit, type ExactSearch } from "./exactSearch.ts";
 import type { LimitDetector } from "./limitDetector.ts";
 
@@ -26,41 +10,8 @@ export type LimitCheck = (
 ) => RegExpExecArray | undefined;
 
 const NON_SURROGATES = /[^\ud800-\udfff]+/g;
-const LOW_SURROGATE = "[\\udc00-\\udfff]";
 
 const foldCase = (text: string) => text.toLowerCase().toUpperCase();
-
-function uncapturableCharacter(
-  backreferences: readonly Backreference[],
-  flags: string
-) {
-  const capturable = new Set([LOW_SURROGATE]);
-  for (const { capture } of backreferences)
-    for (const body of (capture as CaptureRead).groupBodies) {
-      if (body === undefined) return null;
-      for (const part of body) {
-        if (
-          isBackreference(part) ||
-          (flags.indexOf("v") !== -1 && MAY_MATCH_A_STRING.test(part))
-        )
-          return null;
-        if (
-          !opensGroup(part) &&
-          !isRawLookaround(part) &&
-          !closesGroup(part) &&
-          !isQuantifier(part) &&
-          !isWordBoundaryAtom(part) &&
-          part !== ALTERNATION &&
-          part !== START_ANCHOR
-        )
-          capturable.add(part);
-      }
-    }
-  return new RegExp(
-    "(?!" + Array.from(capturable).join("|") + ")[\\s\\S]",
-    flags.replace(FLAGS_IRRELEVANT_TO_REBUILD, "")
-  );
-}
 
 function occursEarlier(length: number, searched: string) {
   const end = searched.slice(-length);
@@ -89,7 +40,7 @@ export default function limitCheckOf(
     ({ caseInsensitive }) => caseInsensitive
   );
   const honoursLastIndex = regex.global || regex.sticky;
-  let uncapturable: RegExp | null | undefined;
+  let capturesEnd: CapturesEnd | null | undefined;
   let detect: LimitDetector | null | undefined;
   let checkedInput: string | undefined;
   let canCaptureEnd = false;
@@ -104,11 +55,11 @@ export default function limitCheckOf(
   }
 
   function canCaptureLast(length: number, input: string) {
-    if (uncapturable === undefined)
-      uncapturable = hasModifiers
+    if (capturesEnd === undefined)
+      capturesEnd = hasModifiers
         ? null
-        : uncapturableCharacter(backreferences, regex.flags);
-    return !uncapturable?.test(input.slice(-length));
+        : capturesEndOf(backreferences, regex.flags);
+    return capturesEnd === null || capturesEnd(length, input);
   }
 
   function checkEndOf(input: string) {

@@ -85,12 +85,19 @@ A change to the transform should also keep its backtracking close to the native 
 npm run test:backtracking
 ```
 
-### 4. Run Linter
+The unit tests run against `src/`, so they can't see what the build changes. CI also builds `lib/`, checks that every file parses as ES2015, and loads every entry point as a consumer would. Run it before opening a pull request:
+
+```bash
+npm run build && npm run ci:smoke-test-built-package
+```
+
+### 4. Run Linter and Type Check
 
 Check code quality:
 
 ```bash
 npm run lint
+npm run typecheck
 ```
 
 ### 5. Commit Your Changes

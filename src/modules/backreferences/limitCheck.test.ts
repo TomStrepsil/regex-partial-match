@@ -232,6 +232,18 @@ describe("a backreference running out of input past longestPartial", () => {
     expect(new Short(pattern).exec(input)).toMatchAt({ match: input, index: 0 });
   });
 
+  it.each([
+    "é".repeat(80),
+    "é".repeat(40) + "a".repeat(40),
+    "a".repeat(40) + "é".repeat(40)
+  ])("finds the match where the group can capture an ending with characters outside ASCII, as in %j", (name) => {
+    const input = `${name}b-${name}`;
+    const match = new PartialMatchRegExp(/([^-]+)-\1/).exec(input);
+
+    expect(match).toMatchAt({ match: input, index: 0 });
+    expect(match?.[1]).toBe(`${name}b`);
+  });
+
   it("folds each half of a surrogate pair on its own without u, as the pattern does", () => {
     const pattern = /\ud83d([^-]+)-\ud801\1/i;
     const input = "\u{1f428}abjk-\u{10428}ab";

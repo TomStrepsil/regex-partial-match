@@ -25,3 +25,4 @@ _Any [code cleaning](https://biratkirat.medium.com/step-8-the-boy-scout-rule-rob
 - [ ] I have performed a self-review of my own code
 - [ ] I have added tests that prove my fix is effective or that my feature works
 - [ ] New and existing unit tests pass locally with my changes
+- [ ] `npm run lint`, `npm run typecheck`, `npm run test:backtracking` and `npm run build && npm run ci:smoke-test-built-package` pass locally
