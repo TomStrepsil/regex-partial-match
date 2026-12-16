@@ -128,7 +128,7 @@ describe("the compiled path", () => {
   it.each([
     [/(a)\1/, PartialMatchRegExp],
     [/(["'])(?:\\.|(?!\1).)*\1/, PartialMatchRegExp],
-    [/(\w+)-\1/, withModules(carets, backreferencesWith({ longestPartial: 0 }))]
+    [/(\w)-\1/, withModules(carets, backreferencesWith({ longestPartial: 0 }))]
   ])("takes %s down the static path, since no match needs anything removed", (pattern, Partial) => {
     expect(compiledOf(new Partial(pattern))).not.toBeInstanceOf(CompiledBackreferences);
   });
@@ -277,20 +277,6 @@ describe("groups that hold or read other backreferences", () => {
 });
 
 describe("backreferencesWith", () => {
-  it("matches only the endings no longer than longestPartial part way through a capture", () => {
-    const Short = withModules(carets, backreferencesWith({ longestPartial: 2 }));
-    expect(resultOf(new Short(/(\w+)-\1/).exec("abc-ab"))).toEqual([0, "abc-ab", "abc"]);
-    expect(resultOf(new Short(/(\w+)-\1/).exec("abcd-abc"))).toEqual([5, "abc", "abc"]);
-    expect(resultOf(new PartialMatchRegExp(/(\w+)-\1/).exec("abcd-abc"))).toEqual([0, "abcd-abc", "abcd"]);
-  });
-
-  it("matches a backreference only in full or at the end of the input with longestPartial 0", () => {
-    const Atomic = withModules(carets, backreferencesWith({ longestPartial: 0 }));
-    const partial = new Atomic(/(\w+)-\1/);
-    expect(hiddenGroupsOf(partial)).toEqual([]);
-    expect(resultOf(partial.exec("ab-a"))).toEqual([3, "a", "a"]);
-  });
-
   it("returns the same module for the same options, and so the same class", () => {
     expect(backreferencesWith({ longestPartial: 64 })).toBe(backreferences);
     expect(backreferencesWith({ longestPartial: 8 })).toBe(backreferencesWith({ longestPartial: 8 }));

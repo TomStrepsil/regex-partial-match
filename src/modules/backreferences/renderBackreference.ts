@@ -27,13 +27,15 @@ export default function renderBackreference(
   token: string,
   longest: number,
   hiddenGroup: () => number,
-  mark: () => string
+  mark: () => string,
+  pastLimit = ""
 ) {
   return (
     OPTIONAL_ATOM_OPENING +
     token +
     (longest > 0 ? "|" + runOutBranch(token, hiddenGroup(), longest) + mark() : "") +
     "|" +
+    pastLimit +
     mark() +
     "$(?![\\s\\S])(?!" +
     token +

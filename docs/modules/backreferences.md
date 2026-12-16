@@ -157,6 +157,8 @@ longestPartial: 2 (L = 2) → 2. (?![\s\S]{3}): "abc" is 3 characters  ✗
 Result: "abcd-abc", partial, with the backreferences module; null with longestPartial: 2
 ```
 
+That `null` isn't what `exec()` returns: it searches again for what the limit hid, as [Past the limit](#past-the-limit) describes, and finds `"abcd-abc"`.
+
 **An empty capture.** Where the group captured nothing, `\1` matches the empty string, and so would the third choice. `(?!\N)` leaves the engine one way:
 
 ```text
@@ -198,31 +200,72 @@ import { carets, backreferencesWith } from "regex-partial-match/modules";
 const LongTails = withModules(carets, backreferencesWith({ longestPartial: 256 }));
 ```
 
-A backreference that runs out of input more than `longestPartial` characters into its capture isn't matched part way: `/(\w+)-\1/` on `"abcd-abc"` matches at 0 with the `backreferences` module, but at 5 with `longestPartial: 2`. `0` makes every backreference match only in full or at the end of the input. It must be a whole number up to `Number.MAX_SAFE_INTEGER`. The same options return the same module, so `withModules` returns the same class for them, and a class can bind only one backreferences module.
+It must be a whole number up to `Number.MAX_SAFE_INTEGER`. The same options return the same module, so `withModules` returns the same class for them, and a class can bind only one backreferences module.
 
-A backreference that fails to match reads up to `longestPartial` characters ahead before it gives up, and one that runs out part way checks its capture against what's left, so the cost grows with the limit on long input where backreferences often fail, or where the engine backtracks through many places they run out. Over an unbounded group, a pattern that retries a backreference at every length of the group from every start costs a multiple of the native pattern, about nine times at 64 in the third column. Input that matches early, a stream of short inputs and construction (about 1.9 µs for `/(\w+)-\1/`) don't change. Node 24.20, one `exec()`, median of five, then of three runs:
+The limit is there to bound the cost, not to change the result: `/(\w+)-\1/` on `"abcd-abc"` matches at 0 whatever the limit. A lower one makes `exec()` look past it more often.
 
-| `longestPartial` | `/(\w+)-\1/` on 32,000 characters of `"foo-bar "` | `/(a\|bb+)\1-/` on 24,000 characters of `"abb"` | `/(\w+)\1(?<=x)/` on 800 `a`s and a `!` (7.1 ms native) | `/^(.+)\n\1/` on a 2,000-character line and its first half | `/^<([a-zA-Z][\w:-]*)>[^<]*?<\/\1>/` per keystroke of a 259-character element |
-| --: | --: | --: | --: | --: | --: |
-| 0 | 0.17 ms | 0.09 ms | 7.46 ms | < 0.01 ms | 0.25 µs |
-| 8 | 0.34 ms | 0.34 ms | 22.65 ms | < 0.01 ms | 0.28 µs |
-| 16 | 0.43 ms | 0.48 ms | 29.77 ms | < 0.01 ms | 0.24 µs |
-| 32 | 0.72 ms | 0.90 ms | 44.39 ms | < 0.01 ms | 0.32 µs |
-| **64** | **1.17 ms** | **1.49 ms** | **67.19 ms** | **< 0.01 ms** | **0.24 µs** |
-| 128 | 2.05 ms | 2.65 ms | 106.67 ms | < 0.01 ms | 0.24 µs |
-| 256 | 3.19 ms | 5.12 ms | 168.46 ms | < 0.01 ms | 0.30 µs |
-| 512 | 6.14 ms | 9.37 ms | 189.40 ms | < 0.01 ms | 0.29 µs |
-| 1024 | 14.50 ms | 19.52 ms | 187.50 ms | 0.44 ms | 0.22 µs |
+### Past the limit
 
-The first two never match before the end of the input, so every backreference fails once per start. The third never matches before the end of the input either, and it tries `\1` after every length of the group from every start, so it grows with the limit until the limit passes the longest the group captures. The fourth runs out 1,000 characters into its capture, so it's matched there only from a limit of 1,000, where checking that the capture starts with what's left costs about the distance back to the capture.
+The limit can hide a match only where a group that a backreference reads could capture the input's last `longestPartial + 1` characters, and they also occur earlier in the input. On most text one fails, as `(\w+)` can't capture a space or a `<`, and the result stands.
+
+Otherwise `exec()` searches again with a second regex, built on first use. Each group a backreference could read past the limit also records its first `longestPartial + 1` characters in a hidden group `P`, and the backreference gets a third choice, for a longer rest of the input that starts with them: `(?!\N)(?=\P)(?=([\s\S]{65}[\s\S]*))\R`, where `R` holds the rest. Comparing only 65 characters keeps each attempt as bounded as the second choice.
+
+| Third choice | Rest of the input | `exec()` |
+| --- | --- | --- |
+| taken | the start of the capture | returns this match |
+| taken | differs from the capture after 65 characters | [searches exactly](#searching-exactly), as another match may have been passed over |
+| not taken | | returns the first regex's match |
+
+Where the first regex matched, the second search runs first, and the input is read for an earlier occurrence only if it finds something, so slicing tokens off the front stays linear.
+
+There's no second regex where something after the third choice could undo it: a backreference inside a lookahead, as in `/<(\w+)>(?=[^<]*<\/\1>)/`, repeated at least twice, as in `/(\w+)(?:,\1){2}/`, or followed by a `^` outside a later alternative. There `exec()` searches exactly whenever both conditions hold.
+
+A group is assumed able to capture the ending if a lookbehind holds it, it contains a backreference, the pattern has a modifier group such as `(?i:…)`, or, under `v`, it has a class or property escape that can match a string. On an engine without lookbehind nothing is checked, and backreferences match only in full or at the end of the input.
+
+### Searching exactly
+
+A backreference can't run out further into its capture than the longest ending of the input that also occurs earlier in it. So `exec()` measures that ending, and builds the first regex again with it as the limit, which hides nothing. The limit has to fit: on 400 `a`s, a line feed and 200 `a`s, `/(.+)\1(?<=x)/` takes about eight times as long with a limit of 256 as with one that fits.
+
+Endings are measured up to 512 characters. Beyond that, or beyond `longestPartial` if it's higher, `exec()` throws, unless the group can capture no more than 513 characters:
+
+```js
+const partial = new PartialMatchRegExp(/(.+)\1/);
+const twoRulers = (length) => `${"-".repeat(length)}\n${"-".repeat(length)}`;
+
+partial.exec(twoRulers(512))[0].length; // 512, the first ruler
+partial.exec(twoRulers(600));
+// RangeError: A backreference may run out of input more than 512 characters into its capture
+```
+
+### What the limit costs
+
+A failing backreference reads up to `longestPartial` characters ahead, and one that runs out part way checks its capture against what's left. So on long input the cost grows with the limit where backreferences often fail, or the engine backtracks through many places they run out. Retrying a backreference at every length of an unbounded group from every start costs about nine times the native pattern at 64, as in the third column. Input that matches early, a stream of short inputs and construction (about 1.9 µs for `/(\w+)-\1/`) don't depend on the limit.
+
+A second search costs about as much again at 64 on long input, and 0.2 to 1 µs on short. Searching exactly took at most 19 times the native time on the inputs tried, against 24 for the first search alone. A pattern with [no second regex](#past-the-limit) reads the whole input on every call where the group can capture its end.
+
+Node 24.20, one `exec()`, median of five, then of three runs:
+
+| `longestPartial` | `/(\w+)-\1/` on 32,000 characters of `"foo-bar "` | `/(a\|bb+)\1-/` on 24,000 characters of `"abb"` | `/(\w+)\1(?<=x)/` on 800 `a`s and a `!` (7.1 ms native) | `/^<([a-zA-Z][\w:-]*)>[^<]*?<\/\1>/` per keystroke of a 259-character element |
+| --: | --: | --: | --: | --: |
+| 0 | 0.15 ms | 0.24 ms | 7.05 ms | 0.40 µs |
+| 8 | 0.27 ms | 0.60 ms | 21.66 ms | 0.39 µs |
+| 16 | 0.35 ms | 0.87 ms | 29.25 ms | 0.41 µs |
+| 32 | 0.51 ms | 1.40 ms | 43.57 ms | 0.43 µs |
+| **64** | **0.83 ms** | **2.24 ms** | **69.31 ms** | **0.44 µs** |
+| 128 | 1.78 ms | 5.97 ms | 112.66 ms | 0.47 µs |
+| 256 | 2.59 ms | 10.46 ms | 166.23 ms | 0.20 µs |
+| 512 | 6.35 ms | 23.10 ms | 182.57 ms | 0.20 µs |
+| 1024 | 12.50 ms | 51.73 ms | 183.11 ms | 0.21 µs |
+
+None of the first three matches before the end of the input, so a backreference fails at every start. Only the second searches twice, as its group can capture the repeated ending. The third grows until the limit passes the longest the group captures. The fourth's element name is a run of one letter, which `exec()` looks for earlier in the input until the limit passes its length.
 
 ## Limits
 
-These are sound but incomplete: an input is never wrongly accepted, but some valid prefixes are rejected or found late. Each one is described in [Caveats](../caveats.md#backreferences).
+No input is wrongly accepted. The first two reject some valid prefixes or find them late, and the third throws. Each one is described in [Caveats](../caveats.md#backreferences).
 
 - references inside lookbehinds and negative lookaheads;
 - a `\k<name>` written before a later declaration of its duplicated name;
-- a backreference that runs out of input more than `longestPartial` characters into its capture.
+- a backreference that may run out of input more than 512 characters into its capture, or `longestPartial` if it's higher, where `exec()` can't tell.
 
 ### Duplicate named groups
 

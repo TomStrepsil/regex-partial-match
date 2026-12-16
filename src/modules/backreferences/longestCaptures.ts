@@ -18,6 +18,7 @@ import {
   type Backreference,
   type Part
 } from "../../partialMatchRegExp/part.ts";
+import { MAY_MATCH_A_STRING } from "../../partialMatchRegExp/constants.ts";
 
 interface Group {
   opening: string;
@@ -30,8 +31,6 @@ const groupOpenedBy = (opening: string): Group => ({
   longest: 0,
   alternative: 0
 });
-
-const MAY_MATCH_A_STRING = /\\[pq]\{/;
 
 const consumesNothing = (part: string) =>
   part === START_ANCHOR ||
