@@ -63,6 +63,17 @@ describe("a backreference running out of input past longestPartial", () => {
     expect(resultOf(new Short(/([^-]+)-\1/i).exec(input))).toEqual([6, "ABCk", "ABCk"]);
   });
 
+  it.each([
+    ["\u0390", "\u1fd3"],
+    ["\u03b0", "\u1fe3"],
+    ["\ufb05", "\ufb06"]
+  ])("folds %j and %j together under u, as the pattern does", (captured, read) => {
+    const pattern = /([^-]+)-\1/iu;
+    const input = `abc${captured}d-ABC${read}`;
+    expect(pattern.exec(`${input}d`)?.index).toBe(0);
+    expect(resultOf(new Short(pattern).exec(input))).toEqual([0, input, `abc${captured}d`]);
+  });
+
   it("finds the match where the input agrees with the capture as far as the limit, then differs from it", () => {
     expect(resultOf(new Short(/(\w+)-\1/).exec("abcde-abcxabcx"))).toEqual([
       6,
@@ -438,6 +449,25 @@ describe("a backreference running out of input past longestPartial", () => {
       `${emoji}x-`,
       `${emoji}x`
     ]);
+  });
+
+  it("tells apart characters that share a low surrogate, under u", () => {
+    const pattern = /([^-]+)-\1/u;
+    const distinct = Array.from({ length: 600 }, (_, index) =>
+      String.fromCodePoint(0x10400 + 0x400 * index)
+    ).join("");
+    const input = `${distinct.slice(0, 6)}${"\u{10000}".repeat(600)}${distinct.slice(-6)}-${distinct}`;
+    expect(pattern.exec(`${input}-${distinct}`)?.index).toBe(1213);
+    expect(resultOf(new Short(pattern).exec(input))).toEqual([1213, distinct, distinct]);
+  });
+
+  it.each(["g", "y"])("finds a capture a lookbehind read before lastIndex, with just past the limit left after it, under %s", (flags) => {
+    const pattern = new RegExp("(?<=(\\w+)-)\\1", flags);
+    pattern.lastIndex = 5;
+    expect(pattern.exec("abcd-abcd")?.index).toBe(5);
+    const partial = new Short(pattern);
+    partial.lastIndex = 5;
+    expect(resultOf(partial.exec("abcd-abc"))).toEqual([5, "abc", "abcd"]);
   });
 
   it("reads lastIndex once, as a native pattern does", () => {
