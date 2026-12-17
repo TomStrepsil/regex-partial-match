@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797174167532,
+  "lastUpdate": 1797534624180,
   "repoUrl": "https://github.com/TomStrepsil/regex-partial-match",
   "entries": {
     "regex-partial-match": [
@@ -27629,6 +27629,793 @@ window.BENCHMARK_DATA = {
             "range": "± 0.0204",
             "unit": "× calibration",
             "extra": "79.48ns  (min: 70.73ns  p75: 76.28ns  p99: 164.09ns)  calibration: 55.65ns"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "10725179+TomStrepsil@users.noreply.github.com",
+            "name": "Tom Pereira",
+            "username": "TomStrepsil"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d785b9ef55b495c14a768c09df11f181054d0d86",
+          "message": "[142] Don't silently miss backreferences that run out of input past `longestPartial` (#156)",
+          "timestamp": "2026-12-17T19:07:46Z",
+          "tree_id": "3a80d3393808f2690b2aa2c66c9fa45e70ecf753",
+          "url": "https://github.com/TomStrepsil/regex-partial-match/commit/d785b9ef55b495c14a768c09df11f181054d0d86"
+        },
+        "date": 1797534623714,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "dispatch overhead — full match input — native RegExp.exec",
+            "value": 0.6923,
+            "range": "± 0.0168",
+            "unit": "× calibration",
+            "extra": "28.76ns  (min: 25.97ns  p75: 28.66ns  p99: 46.62ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "dispatch overhead — full match input — plain partial RegExp (no class wrapper)",
+            "value": 1.0253,
+            "range": "± 0.0266",
+            "unit": "× calibration",
+            "extra": "42.60ns  (min: 39.45ns  p75: 43.03ns  p99: 59.95ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "dispatch overhead — full match input — PartialMatchRegExp.exec",
+            "value": 1.0485,
+            "range": "± 0.0309",
+            "unit": "× calibration",
+            "extra": "43.57ns  (min: 40.17ns  p75: 44.07ns  p99: 66.19ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "dispatch overhead — partial input (returns null on native) — native RegExp.exec",
+            "value": 0.4885,
+            "range": "± 0.0083",
+            "unit": "× calibration",
+            "extra": "20.30ns  (min: 18.76ns  p75: 20.43ns  p99: 25.64ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "dispatch overhead — partial input (returns null on native) — plain partial RegExp (no class wrapper)",
+            "value": 0.8285,
+            "range": "± 0.0282",
+            "unit": "× calibration",
+            "extra": "34.42ns  (min: 29.77ns  p75: 34.09ns  p99: 64.40ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "dispatch overhead — partial input (returns null on native) — PartialMatchRegExp.exec",
+            "value": 0.8095,
+            "range": "± 0.0244",
+            "unit": "× calibration",
+            "extra": "33.63ns  (min: 30.10ns  p75: 33.86ns  p99: 51.57ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hot loop — manual global exec (~700 matches) — native RegExp (global exec loop)",
+            "value": 884.8672,
+            "range": "± 22.0826",
+            "unit": "× calibration",
+            "extra": "36764.89ns  (min: 32271.00ns  p75: 36366.00ns  p99: 60163.00ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hot loop — manual global exec (~700 matches) — PartialMatchRegExp (global exec loop)",
+            "value": 992.5838,
+            "range": "± 26.3788",
+            "unit": "× calibration",
+            "extra": "41240.34ns  (min: 36513.00ns  p75: 40664.00ns  p99: 66346.00ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hot loop — String.prototype.matchAll (~700 matches) — native matchAll",
+            "value": 1060.4375,
+            "range": "± 31.1925",
+            "unit": "× calibration",
+            "extra": "44059.56ns  (min: 37852.00ns  p75: 43701.00ns  p99: 70179.00ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hot loop — String.prototype.matchAll (~700 matches) — PartialMatchRegExp matchAll",
+            "value": 2300.0056,
+            "range": "± 112.3868",
+            "unit": "× calibration",
+            "extra": "95561.73ns  (min: 82751.00ns  p75: 95698.00ns  p99: 155553.00ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "keystroke simulation — phone number (18 chars) — native RegExp.test per keystroke (fails until full input)",
+            "value": 6.1304,
+            "range": "± 0.0525",
+            "unit": "× calibration",
+            "extra": "254.71ns  (min: 246.27ns  p75: 256.30ns  p99: 270.95ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "keystroke simulation — phone number (18 chars) — plain partial RegExp.test per keystroke",
+            "value": 22.1041,
+            "range": "± 0.1392",
+            "unit": "× calibration",
+            "extra": "918.39ns  (min: 898.32ns  p75: 923.11ns  p99: 945.18ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "keystroke simulation — phone number (18 chars) — PartialMatchRegExp.test per keystroke",
+            "value": 33.2666,
+            "range": "± 0.17",
+            "unit": "× calibration",
+            "extra": "1382.18ns  (min: 1352.78ns  p75: 1387.84ns  p99: 1416.75ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "keystroke simulation — ISO date (10 chars) — native RegExp.test per keystroke (fails until full input)",
+            "value": 3.5219,
+            "range": "± 0.0498",
+            "unit": "× calibration",
+            "extra": "146.33ns  (min: 138.30ns  p75: 148.16ns  p99: 155.21ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "keystroke simulation — ISO date (10 chars) — plain partial RegExp.test per keystroke",
+            "value": 6.3226,
+            "range": "± 0.0673",
+            "unit": "× calibration",
+            "extra": "262.70ns  (min: 252.75ns  p75: 264.94ns  p99: 282.09ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "keystroke simulation — ISO date (10 chars) — PartialMatchRegExp.test per keystroke",
+            "value": 12.0651,
+            "range": "± 0.0755",
+            "unit": "× calibration",
+            "extra": "501.29ns  (min: 486.45ns  p75: 503.18ns  p99: 527.85ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — single exec, repeated-word pattern — native exec (full match only)",
+            "value": 0.6505,
+            "range": "± 0.0113",
+            "unit": "× calibration",
+            "extra": "27.03ns  (min: 24.95ns  p75: 26.70ns  p99: 35.38ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — single exec, repeated-word pattern — PartialMatchRegExp — full match (native fast path)",
+            "value": 1.4003,
+            "range": "± 0.0681",
+            "unit": "× calibration",
+            "extra": "58.18ns  (min: 53.21ns  p75: 60.92ns  p99: 84.54ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — single exec, repeated-word pattern — PartialMatchRegExp — partial pre-backref (slow path)",
+            "value": 1.8192,
+            "range": "± 0.092",
+            "unit": "× calibration",
+            "extra": "75.58ns  (min: 68.37ns  p75: 77.64ns  p99: 99.01ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — single exec, repeated-word pattern — PartialMatchRegExp — partial mid-backref (slow path)",
+            "value": 2.5418,
+            "range": "± 0.0743",
+            "unit": "× calibration",
+            "extra": "105.61ns  (min: 99.17ns  p75: 107.67ns  p99: 131.16ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — single exec, HTML tag pattern — native exec (full match only)",
+            "value": 1.7568,
+            "range": "± 0.0551",
+            "unit": "× calibration",
+            "extra": "72.99ns  (min: 68.08ns  p75: 74.73ns  p99: 94.45ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — single exec, HTML tag pattern — PartialMatchRegExp — full match (native fast path)",
+            "value": 2.8924,
+            "range": "± 0.0914",
+            "unit": "× calibration",
+            "extra": "120.17ns  (min: 106.34ns  p75: 122.75ns  p99: 151.23ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — single exec, HTML tag pattern — PartialMatchRegExp — partial mid-backref (slow path)",
+            "value": 12.7082,
+            "range": "± 0.0521",
+            "unit": "× calibration",
+            "extra": "528.01ns  (min: 519.81ns  p75: 527.82ns  p99: 567.68ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — leftmost bound check (native match at a later index) — bound rejects quickly — native wins, no pipeline",
+            "value": 1.6159,
+            "range": "± 0.0714",
+            "unit": "× calibration",
+            "extra": "67.14ns  (min: 62.21ns  p75: 69.94ns  p99: 90.44ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — leftmost bound check (native match at a later index) — bound doesn't reject — full pipeline still runs",
+            "value": 2.0568,
+            "range": "± 0.0694",
+            "unit": "× calibration",
+            "extra": "85.46ns  (min: 78.76ns  p75: 87.86ns  p99: 112.26ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — capture agreement, irrelevant input ahead of the match — 4-character input",
+            "value": 1.137,
+            "range": "± 0.038",
+            "unit": "× calibration",
+            "extra": "47.24ns  (min: 44.01ns  p75: 48.39ns  p99: 68.12ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — capture agreement, irrelevant input ahead of the match — 10004-character input",
+            "value": 126.7566,
+            "range": "± 0.1051",
+            "unit": "× calibration",
+            "extra": "5266.54ns  (min: 5258.10ns  p75: 5270.53ns  p99: 5278.43ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — keystroke simulation (accumulated exec cost) — repeated word: 7 keystrokes",
+            "value": 14.6769,
+            "range": "± 0.6436",
+            "unit": "× calibration",
+            "extra": "609.80ns  (min: 567.53ns  p75: 630.12ns  p99: 755.22ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backref — keystroke simulation (accumulated exec cost) — HTML tag: 90 keystrokes",
+            "value": 476.9499,
+            "range": "± 1.2126",
+            "unit": "× calibration",
+            "extra": "19816.54ns  (min: 19536.86ns  p75: 19689.86ns  p99: 19952.13ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — simple pattern (no groups, no backreferences) — native new RegExp()",
+            "value": 1.4088,
+            "range": "± 0.032",
+            "unit": "× calibration",
+            "extra": "58.54ns  (min: 55.17ns  p75: 59.43ns  p99: 69.61ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — simple pattern (no groups, no backreferences) — compilePartial()",
+            "value": 22.7329,
+            "range": "± 0.3216",
+            "unit": "× calibration",
+            "extra": "944.52ns  (min: 718.54ns  p75: 758.35ns  p99: 2740.17ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — simple pattern (no groups, no backreferences) — new PartialMatchRegExp()",
+            "value": 35.7957,
+            "range": "± 0.635",
+            "unit": "× calibration",
+            "extra": "1487.26ns  (min: 1161.10ns  p75: 1234.75ns  p99: 3623.79ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — phone pattern (character classes, optional groups) — native new RegExp()",
+            "value": 2.2142,
+            "range": "± 0.0328",
+            "unit": "× calibration",
+            "extra": "92.00ns  (min: 87.56ns  p75: 92.65ns  p99: 120.22ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — phone pattern (character classes, optional groups) — compilePartial()",
+            "value": 50.6356,
+            "range": "± 2.0847",
+            "unit": "× calibration",
+            "extra": "2103.83ns  (min: 1632.69ns  p75: 1822.45ns  p99: 3624.58ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — phone pattern (character classes, optional groups) — new PartialMatchRegExp()",
+            "value": 64.2016,
+            "range": "± 1.3738",
+            "unit": "× calibration",
+            "extra": "2667.48ns  (min: 2127.39ns  p75: 2255.04ns  p99: 4522.89ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — HTML tag pattern (capturing group + backreference) — native new RegExp()",
+            "value": 2.3329,
+            "range": "± 0.0332",
+            "unit": "× calibration",
+            "extra": "96.93ns  (min: 92.47ns  p75: 97.40ns  p99: 126.72ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — HTML tag pattern (capturing group + backreference) — compilePartial()",
+            "value": 126.4606,
+            "range": "± 4.3564",
+            "unit": "× calibration",
+            "extra": "5254.25ns  (min: 3894.00ns  p75: 4459.00ns  p99: 11714.00ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — HTML tag pattern (capturing group + backreference) — new PartialMatchRegExp()",
+            "value": 132.5432,
+            "range": "± 1.1723",
+            "unit": "× calibration",
+            "extra": "5506.97ns  (min: 4735.16ns  p75: 5636.84ns  p99: 5704.90ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — repeated character (backreference in a run) — native new RegExp()",
+            "value": 1.4153,
+            "range": "± 0.0338",
+            "unit": "× calibration",
+            "extra": "58.81ns  (min: 55.57ns  p75: 59.70ns  p99: 66.51ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — repeated character (backreference in a run) — compilePartial()",
+            "value": 40.3415,
+            "range": "± 7.1276",
+            "unit": "× calibration",
+            "extra": "1676.13ns  (min: 1412.32ns  p75: 2024.75ns  p99: 2102.98ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — repeated character (backreference in a run) — new PartialMatchRegExp()",
+            "value": 60.6928,
+            "range": "± 11.1035",
+            "unit": "× calibration",
+            "extra": "2521.69ns  (min: 2107.00ns  p75: 3053.63ns  p99: 3226.69ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — legacy numeric escape (\\N past the group count) — native new RegExp()",
+            "value": 1.4343,
+            "range": "± 0.0331",
+            "unit": "× calibration",
+            "extra": "59.59ns  (min: 56.62ns  p75: 60.43ns  p99: 77.79ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — legacy numeric escape (\\N past the group count) — compilePartial()",
+            "value": 36.5871,
+            "range": "± 8.408",
+            "unit": "× calibration",
+            "extra": "1520.14ns  (min: 1226.29ns  p75: 1937.51ns  p99: 2307.35ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — legacy numeric escape (\\N past the group count) — new PartialMatchRegExp()",
+            "value": 53.8039,
+            "range": "± 14.3568",
+            "unit": "× calibration",
+            "extra": "2235.47ns  (min: 1825.43ns  p75: 3042.07ns  p99: 3283.13ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — legacy named escape (\\k<name> naming no group) — native new RegExp()",
+            "value": 1.7217,
+            "range": "± 0.0323",
+            "unit": "× calibration",
+            "extra": "71.54ns  (min: 68.49ns  p75: 72.27ns  p99: 85.57ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — legacy named escape (\\k<name> naming no group) — compilePartial()",
+            "value": 55.2154,
+            "range": "± 14.3918",
+            "unit": "× calibration",
+            "extra": "2294.11ns  (min: 1826.20ns  p75: 3051.30ns  p99: 3478.06ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "construction — legacy named escape (\\k<name> naming no group) — new PartialMatchRegExp()",
+            "value": 74.6885,
+            "range": "± 21.7991",
+            "unit": "× calibration",
+            "extra": "3103.19ns  (min: 2456.89ns  p75: 4293.78ns  p99: 4416.62ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — static path (ISO date) — construct + exec (baseline, never asks)",
+            "value": 43.371,
+            "range": "± 0.7607",
+            "unit": "× calibration",
+            "extra": "1802.00ns  (min: 1417.24ns  p75: 1511.76ns  p99: 3677.40ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — static path (ISO date) — construct + exec + hitEnd (includes probe build)",
+            "value": 119.6572,
+            "range": "± 1.9736",
+            "unit": "× calibration",
+            "extra": "4971.58ns  (min: 4195.00ns  p75: 4545.00ns  p99: 8572.00ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — static path (ISO date) — construct + exec + hitEnd (complete, includes probe build)",
+            "value": 108.1603,
+            "range": "± 11.2056",
+            "unit": "× calibration",
+            "extra": "4493.90ns  (min: 4131.13ns  p75: 5075.05ns  p99: 5199.70ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — static path (ISO date) — hitEnd — incomplete match, warm probe",
+            "value": 1.5438,
+            "range": "± 0.0564",
+            "unit": "× calibration",
+            "extra": "64.14ns  (min: 60.00ns  p75: 66.43ns  p99: 86.12ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — static path (ISO date) — hitEnd — complete match, warm probe",
+            "value": 1.3908,
+            "range": "± 0.0524",
+            "unit": "× calibration",
+            "extra": "57.79ns  (min: 53.90ns  p75: 59.92ns  p99: 80.53ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — word boundary at truncation end — construct + exec (baseline, never asks)",
+            "value": 28.9349,
+            "range": "± 0.6796",
+            "unit": "× calibration",
+            "extra": "1202.20ns  (min: 930.90ns  p75: 998.64ns  p99: 3014.35ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — word boundary at truncation end — construct + exec + hitEnd (includes probe build)",
+            "value": 67.6361,
+            "range": "± 9.5296",
+            "unit": "× calibration",
+            "extra": "2810.18ns  (min: 2502.51ns  p75: 3316.89ns  p99: 3628.01ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — word boundary at truncation end — construct + exec + hitEnd (complete, includes probe build)",
+            "value": 66.9157,
+            "range": "± 1.2799",
+            "unit": "× calibration",
+            "extra": "2780.25ns  (min: 2503.05ns  p75: 2632.72ns  p99: 3583.43ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — word boundary at truncation end — hitEnd — incomplete match, warm probe",
+            "value": 0.891,
+            "range": "± 0.0178",
+            "unit": "× calibration",
+            "extra": "37.02ns  (min: 34.22ns  p75: 36.74ns  p99: 55.11ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — word boundary at truncation end — hitEnd — complete match, warm probe",
+            "value": 0.9443,
+            "range": "± 0.0195",
+            "unit": "× calibration",
+            "extra": "39.24ns  (min: 35.85ns  p75: 39.04ns  p99: 61.11ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — open-ended quantifiers and end anchor (email-like pattern) — construct + exec (baseline, never asks)",
+            "value": 47.0967,
+            "range": "± 1.1836",
+            "unit": "× calibration",
+            "extra": "1956.79ns  (min: 1533.97ns  p75: 1659.24ns  p99: 3994.59ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — open-ended quantifiers and end anchor (email-like pattern) — construct + exec + hitEnd (includes probe build)",
+            "value": 130.7042,
+            "range": "± 11.3609",
+            "unit": "× calibration",
+            "extra": "5430.56ns  (min: 5050.66ns  p75: 6009.86ns  p99: 6098.38ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — open-ended quantifiers and end anchor (email-like pattern) — construct + exec + hitEnd (complete, includes probe build)",
+            "value": 130.5695,
+            "range": "± 11.4436",
+            "unit": "× calibration",
+            "extra": "5424.96ns  (min: 5066.87ns  p75: 6028.21ns  p99: 6128.12ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — open-ended quantifiers and end anchor (email-like pattern) — hitEnd — incomplete match, warm probe",
+            "value": 1.762,
+            "range": "± 0.0633",
+            "unit": "× calibration",
+            "extra": "73.21ns  (min: 68.91ns  p75: 75.74ns  p99: 98.70ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — open-ended quantifiers and end anchor (email-like pattern) — hitEnd — complete match, warm probe",
+            "value": 1.6968,
+            "range": "± 0.0582",
+            "unit": "× calibration",
+            "extra": "70.50ns  (min: 66.21ns  p75: 72.65ns  p99: 94.86ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — optional atom at truncation end — construct + exec (baseline, never asks)",
+            "value": 29.8892,
+            "range": "± 0.6656",
+            "unit": "× calibration",
+            "extra": "1241.85ns  (min: 973.06ns  p75: 1048.17ns  p99: 3218.87ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — optional atom at truncation end — construct + exec + hitEnd (includes probe build)",
+            "value": 74.5111,
+            "range": "± 10.2539",
+            "unit": "× calibration",
+            "extra": "3095.82ns  (min: 2772.45ns  p75: 3663.57ns  p99: 3858.91ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — optional atom at truncation end — construct + exec + hitEnd (taken, includes probe build)",
+            "value": 72.5415,
+            "range": "± 7.5033",
+            "unit": "× calibration",
+            "extra": "3013.99ns  (min: 2735.62ns  p75: 3384.05ns  p99: 3788.41ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — optional atom at truncation end — hitEnd — untaken atom, warm probe",
+            "value": 0.7865,
+            "range": "± 0.0146",
+            "unit": "× calibration",
+            "extra": "32.68ns  (min: 29.98ns  p75: 32.24ns  p99: 55.91ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — optional atom at truncation end — hitEnd — taken atom, warm probe",
+            "value": 0.7345,
+            "range": "± 0.0153",
+            "unit": "× calibration",
+            "extra": "30.52ns  (min: 27.93ns  p75: 30.28ns  p99: 40.62ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — backreference path (repeated word) — construct + exec (baseline, never asks)",
+            "value": 86.9188,
+            "range": "± 8.8744",
+            "unit": "× calibration",
+            "extra": "3611.34ns  (min: 3106.73ns  p75: 3889.50ns  p99: 4073.83ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — backreference path (repeated word) — construct + exec + hitEnd (includes probe build)",
+            "value": 155.7652,
+            "range": "± 0.8254",
+            "unit": "× calibration",
+            "extra": "6471.80ns  (min: 5884.72ns  p75: 6533.70ns  p99: 7011.85ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — backreference path (repeated word) — hitEnd — same match, expansion probe cached",
+            "value": 2.6644,
+            "range": "± 0.0606",
+            "unit": "× calibration",
+            "extra": "110.70ns  (min: 104.96ns  p75: 111.95ns  p99: 140.08ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — backreference path (repeated word) — exec + hitEnd — fresh match, same capture, probe shared",
+            "value": 5.8777,
+            "range": "± 0.0538",
+            "unit": "× calibration",
+            "extra": "244.21ns  (min: 234.60ns  p75: 244.90ns  p99: 274.06ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — backreference path (repeated word) — exec + hitEnd — fresh match, alternating capture, probe rebuilt per match",
+            "value": 6.0024,
+            "range": "± 0.053",
+            "unit": "× calibration",
+            "extra": "249.39ns  (min: 242.84ns  p75: 249.51ns  p99: 283.35ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — raw lookaround backreference renumbering — construct + exec (baseline, never asks)",
+            "value": 76.306,
+            "range": "± 21.4795",
+            "unit": "× calibration",
+            "extra": "3170.40ns  (min: 2277.22ns  p75: 4097.16ns  p99: 4321.65ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — raw lookaround backreference renumbering — construct + exec + hitEnd (includes probe build)",
+            "value": 150.8775,
+            "range": "± 4.9158",
+            "unit": "× calibration",
+            "extra": "6268.73ns  (min: 5242.56ns  p75: 6500.80ns  p99: 7078.48ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "hitEnd — raw lookaround backreference renumbering — hitEnd — warm instance",
+            "value": 1.2539,
+            "range": "± 0.0525",
+            "unit": "× calibration",
+            "extra": "52.10ns  (min: 47.89ns  p75: 54.15ns  p99: 76.23ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — literal characters (baseline)",
+            "value": 64.0477,
+            "range": "± 1.4139",
+            "unit": "× calibration",
+            "extra": "2661.08ns  (min: 2095.81ns  p75: 2239.97ns  p99: 5043.02ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — character class",
+            "value": 62.2048,
+            "range": "± 0.7633",
+            "unit": "× calibration",
+            "extra": "2584.51ns  (min: 2034.80ns  p75: 2118.37ns  p99: 4957.04ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — quantifier",
+            "value": 58.8092,
+            "range": "± 0.9832",
+            "unit": "× calibration",
+            "extra": "2443.43ns  (min: 1932.93ns  p75: 2032.52ns  p99: 4629.30ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — disjunction",
+            "value": 63.9746,
+            "range": "± 20.7381",
+            "unit": "× calibration",
+            "extra": "2658.05ns  (min: 2040.53ns  p75: 3780.43ns  p99: 4453.14ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — non-capturing group",
+            "value": 66.6087,
+            "range": "± 23.0828",
+            "unit": "× calibration",
+            "extra": "2767.49ns  (min: 2096.82ns  p75: 4047.45ns  p99: 4416.31ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — capturing group",
+            "value": 65.6636,
+            "range": "± 21.1902",
+            "unit": "× calibration",
+            "extra": "2728.22ns  (min: 2068.76ns  p75: 3858.56ns  p99: 4745.19ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — named group",
+            "value": 68.5846,
+            "range": "± 24.0913",
+            "unit": "× calibration",
+            "extra": "2849.59ns  (min: 2141.61ns  p75: 4172.92ns  p99: 4688.21ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — lookahead",
+            "value": 65.7666,
+            "range": "± 21.8724",
+            "unit": "× calibration",
+            "extra": "2732.50ns  (min: 2074.69ns  p75: 3919.39ns  p99: 4598.12ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — negative lookahead (raw)",
+            "value": 80.2851,
+            "range": "± 30.0683",
+            "unit": "× calibration",
+            "extra": "3335.72ns  (min: 2415.72ns  p75: 4934.78ns  p99: 5487.30ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — lookbehind (raw)",
+            "value": 72.6151,
+            "range": "± 26.6866",
+            "unit": "× calibration",
+            "extra": "3017.05ns  (min: 2256.89ns  p75: 4496.89ns  p99: 5196.90ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — control escapes",
+            "value": 67.5587,
+            "range": "± 0.8761",
+            "unit": "× calibration",
+            "extra": "2806.96ns  (min: 2150.14ns  p75: 2247.41ns  p99: 5194.01ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — control-letter escape",
+            "value": 66.1056,
+            "range": "± 0.6284",
+            "unit": "× calibration",
+            "extra": "2746.59ns  (min: 2135.46ns  p75: 2212.34ns  p99: 5151.56ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — hex and unicode escapes",
+            "value": 67.1693,
+            "range": "± 0.7332",
+            "unit": "× calibration",
+            "extra": "2790.78ns  (min: 2195.73ns  p75: 2285.08ns  p99: 5172.35ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — unicode property escape (u)",
+            "value": 63.5273,
+            "range": "± 0.7304",
+            "unit": "× calibration",
+            "extra": "2639.46ns  (min: 2073.72ns  p75: 2146.90ns  p99: 5096.43ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, one construct per bench — nested character class (v)",
+            "value": 63.9605,
+            "range": "± 1.0027",
+            "unit": "× calibration",
+            "extra": "2657.46ns  (min: 2076.27ns  p75: 2176.36ns  p99: 5144.12ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, backreferences and legacy escapes — capturing group, no reference (static path)",
+            "value": 57.5054,
+            "range": "± 4.0422",
+            "unit": "× calibration",
+            "extra": "2389.26ns  (min: 1791.57ns  p75: 2159.64ns  p99: 4198.59ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, backreferences and legacy escapes — numeric backreference (dynamic path)",
+            "value": 119.5895,
+            "range": "± 12.8773",
+            "unit": "× calibration",
+            "extra": "4968.76ns  (min: 4306.68ns  p75: 5412.19ns  p99: 5516.97ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, backreferences and legacy escapes — named backreference (dynamic path)",
+            "value": 128.2446,
+            "range": "± 12.3452",
+            "unit": "× calibration",
+            "extra": "5328.37ns  (min: 4629.19ns  p75: 5708.46ns  p99: 5894.07ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, backreferences and legacy escapes — reclassified octal escape (static)",
+            "value": 71.1869,
+            "range": "± 20.785",
+            "unit": "× calibration",
+            "extra": "2957.71ns  (min: 2378.07ns  p75: 4128.59ns  p99: 4218.47ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — construction, backreferences and legacy escapes — reclassified \\k literal (static)",
+            "value": 86.5889,
+            "range": "± 22.0451",
+            "unit": "× calibration",
+            "extra": "3597.64ns  (min: 2829.72ns  p75: 4694.43ns  p99: 4893.22ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — exec, legacy escape vs genuine backreference — legacy \\k literal — partial input",
+            "value": 0.5593,
+            "range": "± 0.0094",
+            "unit": "× calibration",
+            "extra": "23.24ns  (min: 21.34ns  p75: 22.84ns  p99: 33.40ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — exec, legacy escape vs genuine backreference — legacy \\k literal — full match",
+            "value": 0.5359,
+            "range": "± 0.0083",
+            "unit": "× calibration",
+            "extra": "22.27ns  (min: 20.59ns  p75: 21.78ns  p99: 40.94ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — exec, legacy escape vs genuine backreference — genuine backreference — partial input",
+            "value": 2.6962,
+            "range": "± 0.1109",
+            "unit": "× calibration",
+            "extra": "112.02ns  (min: 103.11ns  p75: 114.96ns  p99: 139.08ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "feature cost — exec, legacy escape vs genuine backreference — genuine backreference — full match",
+            "value": 1.4299,
+            "range": "± 0.0656",
+            "unit": "× calibration",
+            "extra": "59.41ns  (min: 55.14ns  p75: 62.15ns  p99: 86.32ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a quantified backreference, on a run of a — native exec()",
+            "value": 29.3997,
+            "range": "± 0.2092",
+            "unit": "× calibration",
+            "extra": "1221.51ns  (min: 1183.70ns  p75: 1225.26ns  p99: 1286.06ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a quantified backreference, on a run of a — PartialMatchRegExp exec()",
+            "value": 2.7074,
+            "range": "± 0.098",
+            "unit": "× calibration",
+            "extra": "112.49ns  (min: 101.91ns  p75: 113.56ns  p99: 159.33ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a group holding only backreferences, on a run of a — native exec()",
+            "value": 21.0485,
+            "range": "± 0.0764",
+            "unit": "× calibration",
+            "extra": "874.53ns  (min: 866.72ns  p75: 877.04ns  p99: 887.02ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a group holding only backreferences, on a run of a — PartialMatchRegExp exec()",
+            "value": 4.136,
+            "range": "± 0.0723",
+            "unit": "× calibration",
+            "extra": "171.85ns  (min: 160.22ns  p75: 172.91ns  p99: 209.99ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a bounded count, on a run of a — native exec()",
+            "value": 33.1631,
+            "range": "± 0.1007",
+            "unit": "× calibration",
+            "extra": "1377.88ns  (min: 1363.12ns  p75: 1380.61ns  p99: 1422.02ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a bounded count, on a run of a — PartialMatchRegExp exec()",
+            "value": 2.5947,
+            "range": "± 0.0734",
+            "unit": "× calibration",
+            "extra": "107.81ns  (min: 99.46ns  p75: 108.76ns  p99: 141.18ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a capture nothing reads, on a run of a — native exec()",
+            "value": 35.9617,
+            "range": "± 0.1281",
+            "unit": "× calibration",
+            "extra": "1494.16ns  (min: 1475.92ns  p75: 1498.92ns  p99: 1516.03ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a capture nothing reads, on a run of a — PartialMatchRegExp exec()",
+            "value": 2.8727,
+            "range": "± 0.0733",
+            "unit": "× calibration",
+            "extra": "119.36ns  (min: 110.95ns  p75: 120.40ns  p99: 154.34ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a one-character group, on a run of a — native exec()",
+            "value": 10.9294,
+            "range": "± 0.105",
+            "unit": "× calibration",
+            "extra": "454.10ns  (min: 436.16ns  p75: 458.50ns  p99: 467.37ns)  calibration: 41.55ns"
+          },
+          {
+            "name": "backtracking — a one-character group, on a run of a — PartialMatchRegExp exec()",
+            "value": 1.5495,
+            "range": "± 0.0418",
+            "unit": "× calibration",
+            "extra": "64.38ns  (min: 57.62ns  p75: 65.85ns  p99: 73.54ns)  calibration: 41.55ns"
           }
         ]
       }
