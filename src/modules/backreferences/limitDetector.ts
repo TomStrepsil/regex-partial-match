@@ -33,7 +33,6 @@ import renumberRawBackreferences, {
 import { minimumOf } from "../quantifierBounds.ts";
 import { decodeGroupName, groupNameOf } from "./groupName.ts";
 import { withoutHiddenGroups } from "./hiddenGroups.ts";
-import literal from "./literal.ts";
 import renderBackreference, {
   RUN_OUT_BRANCH_GROUPS
 } from "./renderBackreference.ts";
@@ -42,6 +41,12 @@ export type LimitDetector = (
   input: string,
   start: number
 ) => RegExpExecArray | null | undefined;
+
+function startsWithAsRead(text: string, prefix: string, flags: string) {
+  const read = new RegExp("(?<=^([\\s\\S]*)\\n)\\1", flags + "y");
+  read.lastIndex = prefix.length + 1;
+  return read.test(prefix + "\n" + text);
+}
 
 const isRequiredTwice = (parts: readonly Part[], index: number) => {
   const quantifier = parts[index + 1];
@@ -237,7 +242,7 @@ export default function buildLimitDetector(
     const startsWithRest =
       capture.length > rest.length &&
       (readsAs
-        ? literal(rest, readsAs + "y").test(capture)
+        ? startsWithAsRead(capture, rest, readsAs)
         : capture.startsWith(rest));
     return startsWithRest ? withoutHiddenGroups(match, hiddenGroups, 1) : null;
   };

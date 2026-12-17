@@ -468,6 +468,14 @@ describe("a backreference running out of input past longestPartial", () => {
     expect(new Short(pattern).exec(input)).toBeNull();
   });
 
+  it("compares a rest of the input too long to write as a regex with the capture", () => {
+    const pattern = /^([^:]+):\1/i;
+    const run = "a".repeat(100000);
+    const input = `${run}b:${run}`;
+    expect(pattern.exec(`${input}b`)?.index).toBe(0);
+    expect(new PartialMatchRegExp(pattern).exec(input)).toMatchAt({ match: input, index: 0 });
+  });
+
   it("finds no ending of the input inside an astral character, under u", () => {
     const pattern = /^([^-]+)-(?=\1)/u;
     const input = `😀${"a".repeat(512)}-\ude00${"a".repeat(512)}`;
