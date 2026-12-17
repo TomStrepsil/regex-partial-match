@@ -468,6 +468,16 @@ describe("a backreference running out of input past longestPartial", () => {
     expect(new Short(pattern).exec(input)).toBeNull();
   });
 
+  it.each([
+    [/(a{1,100})\1|(x+)(?=\2)/, "a".repeat(600)],
+    [/(?:(?<n>a{1,100})|(?<n>x+))(?=\k<n>)/, "a".repeat(600)],
+    [/(?i:(a{1,100})\1)|(b+)(?=\2)/, `${"a".repeat(300)}${"A".repeat(300)}`]
+  ])("weighs each group %s reads on its own, matching as the native pattern does", (pattern, input) => {
+    expect(resultOf(new PartialMatchRegExp(pattern).exec(input))).toEqual(
+      resultOf(pattern.exec(input))
+    );
+  });
+
   it("compares a rest of the input too long to write as a regex with the capture", () => {
     const pattern = /^([^:]+):\1/i;
     const run = "a".repeat(100000);

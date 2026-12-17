@@ -6,7 +6,9 @@ import longestCaptureOf from "./longestCaptures.ts";
 
 function longestCapturesRead(pattern: RegExp) {
   const { parts } = compiledOf(new PartialMatchRegExp(pattern));
-  const longestCapture = longestCaptureOf(pattern.flags.indexOf("v") !== -1);
+  const { longestCapture } = longestCaptureOf(
+    pattern.flags.indexOf("v") !== -1
+  );
   return parts
     .filter(isBackreference)
     .map((backreference) => longestCapture(backreference));

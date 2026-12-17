@@ -36,7 +36,9 @@ export default function compilerWith(longestPartial: number) {
     rawLookarounds: RawLookarounds,
     groupCount: number
   ) {
-    const longestCapture = longestCaptureOf(flags.indexOf("v") !== -1);
+    const { longestCapture, longestOfBody } = longestCaptureOf(
+      flags.indexOf("v") !== -1
+    );
     const canRunOut = (lookbehindSupported ??= lookbehindParses());
     const longestPrefixes = parts.map((part) =>
       isBackreference(part) && part.capture !== undefined && canRunOut
@@ -68,10 +70,8 @@ export default function compilerWith(longestPartial: number) {
         ? limitCheckOf(
             regex,
             longestPartial,
-            longestPrefixes.reduce((longest, prefix) =>
-              Math.max(longest, prefix)
-            ),
             pastLimit,
+            longestOfBody,
             (featureMask & MODIFIERS) !== 0,
             () =>
               buildLimitDetector(

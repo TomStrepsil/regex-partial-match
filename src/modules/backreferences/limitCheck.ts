@@ -1,4 +1,8 @@
-import type { Backreference } from "../../partialMatchRegExp/part.ts";
+import type {
+  Backreference,
+  CaptureRead,
+  Part
+} from "../../partialMatchRegExp/part.ts";
 import capturesEndOf, { type CapturesEnd } from "./capturesEnd.ts";
 import { lowestExactLimit, type ExactSearch } from "./exactSearch.ts";
 import type { LimitDetector } from "./limitDetector.ts";
@@ -12,6 +16,13 @@ export type LimitCheck = (
 
 const LAST_SINGLE_UNIT = 0xffff;
 
+interface Reader {
+  readonly body: readonly Part[] | undefined;
+  readonly longestPrefix: number;
+  readonly readsAs: string;
+  readonly capturesEnd: CapturesEnd;
+}
+
 const isSameMatch = (
   match: RegExpExecArray | null,
   other: RegExpExecArray | null
@@ -24,36 +35,46 @@ const isSameMatch = (
 export default function limitCheckOf(
   regex: RegExp,
   limit: number,
-  longestPrefix: number,
   backreferences: readonly Backreference[],
+  longestOfBody: (body: readonly Part[] | undefined) => number,
   hasModifiers: boolean,
   buildDetector: () => LimitDetector | null,
   searchExactly: ExactSearch
 ): LimitCheck {
-  const ignoresCase = backreferences.some(
-    ({ caseInsensitive }) => caseInsensitive
-  );
   const honoursLastIndex = regex.global || regex.sticky;
   const isUnicode = regex.unicode || regex.unicodeSets;
-  const readsAs = (ignoresCase ? "i" : "") + (isUnicode ? "u" : "");
-  let capturesEnd: CapturesEnd | null | undefined;
+  const readers: Reader[] = [];
+  for (const { capture, caseInsensitive } of backreferences)
+    for (const body of (capture as CaptureRead).groupBodies) {
+      const longestPrefix = longestOfBody(body) - 1;
+      const readsAs = (caseInsensitive ? "i" : "") + (isUnicode ? "u" : "");
+      if (
+        longestPrefix > limit &&
+        !readers.some(
+          (reader) => reader.body === body && reader.readsAs === readsAs
+        )
+      )
+        readers.push({
+          body,
+          longestPrefix,
+          readsAs,
+          capturesEnd: capturesEndOf(hasModifiers ? undefined : body, regex.flags)
+        });
+    }
   let detect: LimitDetector | null | undefined;
   let checkedInput: string | undefined;
-  let endOccursEarlier: boolean | undefined;
+  let endCanHide: boolean | undefined;
   let exactLimit: number | undefined;
 
   function lengthOfLast(characters: number, input: string) {
     if (!isUnicode) return Math.min(characters, input.length);
     let start = input.length;
     for (let counted = 0; counted < characters && start > 0; counted++)
-      start -=
-        start > 1 && (input.codePointAt(start - 2) as number) > LAST_SINGLE_UNIT
-          ? 2
-          : 1;
+      start -= (input.codePointAt(start - 2) ?? 0) > LAST_SINGLE_UNIT ? 2 : 1;
     return input.length - start;
   }
 
-  function occursEarlier(length: number, input: string) {
+  function occursEarlier(length: number, input: string, readsAs: string) {
     const end = input.slice(-length);
     const first = readsAs
       ? input.search(literal(end, readsAs))
@@ -61,23 +82,18 @@ export default function limitCheckOf(
     return first < input.length - length;
   }
 
-  function canCaptureLast(length: number, input: string) {
-    if (capturesEnd === undefined)
-      capturesEnd = hasModifiers
-        ? null
-        : capturesEndOf(backreferences, regex.flags);
-    return capturesEnd === null || capturesEnd(length, input);
+  function canHideLast(characters: number, input: string) {
+    const length = lengthOfLast(characters, input);
+    return readers.some(
+      (reader) =>
+        reader.longestPrefix >= characters &&
+        reader.capturesEnd(length, input) &&
+        occursEarlier(length, input, reader.readsAs)
+    );
   }
 
-  const endOccursEarlierIn = (input: string) =>
-    (endOccursEarlier ??= occursEarlier(lengthOfLast(limit + 1, input), input));
-
-  function exactLimitFor(input: string) {
-    return lowestExactLimit(limit, longestPrefix, (tried) => {
-      const length = lengthOfLast(tried + 1, input);
-      return occursEarlier(length, input) && canCaptureLast(length, input);
-    });
-  }
+  const canHideEndOf = (input: string) =>
+    (endCanHide ??= canHideLast(limit + 1, input));
 
   function settleExactly(
     match: RegExpExecArray | null,
@@ -85,7 +101,9 @@ export default function limitCheckOf(
     start: number
   ) {
     const exact = searchExactly(
-      (exactLimit ??= exactLimitFor(input)),
+      (exactLimit ??= lowestExactLimit(limit, (tried) =>
+        canHideLast(tried + 1, input)
+      )),
       input,
       start
     );
@@ -100,25 +118,26 @@ export default function limitCheckOf(
     start: number
   ) {
     if (input !== checkedInput) {
-      endOccursEarlier = undefined;
+      endCanHide = undefined;
       exactLimit = undefined;
       checkedInput = honoursLastIndex ? input : undefined;
     }
     const checksEndFirst =
-      match === null || start > 0 || endOccursEarlier !== undefined;
-    if (checksEndFirst && !endOccursEarlierIn(input)) return undefined;
+      match === null || start > 0 || endCanHide !== undefined;
+    if (checksEndFirst && !canHideEndOf(input)) return undefined;
     if (detect === undefined) detect = buildDetector();
     const detection = detect && detect(input, start);
     if (
       detection === undefined ||
-      (!checksEndFirst && !endOccursEarlierIn(input))
+      (!checksEndFirst && !canHideEndOf(input))
     )
       return undefined;
     return detection ?? settleExactly(match, input, start);
   }
 
   return (match, input, start) =>
-    input.length - start <= limit || !canCaptureLast(limit + 1, input)
+    input.length - start <= limit ||
+    !readers.some((reader) => reader.capturesEnd(limit + 1, input))
       ? undefined
       : settle(match, input, start);
 }

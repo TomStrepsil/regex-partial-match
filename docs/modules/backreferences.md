@@ -224,7 +224,7 @@ A group is assumed able to capture the ending if a lookbehind holds it, it conta
 
 ### Searching exactly
 
-A backreference can't run out further into its capture than the longest ending of the input that also occurs earlier in it. So `exec()` measures that ending, and builds the first regex again with it as the limit, which hides nothing. The limit has to fit: on 400 `a`s, a line feed and 200 `a`s, `/(.+)\1(?<=x)/` takes about eight times as long with a limit of 256 as with one that fits.
+A backreference can't run out further into its capture than the longest ending of the input that one group it reads can capture, can run out into, and finds earlier in the input. So `exec()` measures that ending, and builds the first regex again with it as the limit, which hides nothing. The limit has to fit: on 400 `a`s, a line feed and 200 `a`s, `/(.+)\1(?<=x)/` takes about eight times as long with a limit of 256 as with one that fits.
 
 Endings are measured up to 512 characters. Beyond that, or beyond `longestPartial` if it's higher, `exec()` throws, unless the group can capture no more than 513 characters:
 

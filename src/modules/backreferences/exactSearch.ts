@@ -7,17 +7,16 @@ const FARTHEST_LIMIT = 512;
 
 export function lowestExactLimit(
   limit: number,
-  longestPrefix: number,
   canHideMatch: (limit: number) => boolean
 ) {
-  if (longestPrefix > FARTHEST_LIMIT && canHideMatch(FARTHEST_LIMIT))
+  if (canHideMatch(FARTHEST_LIMIT))
     throw new RangeError(
       "A backreference may run out of input more than " +
         String(Math.max(limit, FARTHEST_LIMIT)) +
         " characters into its capture"
     );
   let tooLow = limit;
-  let enough = Math.min(longestPrefix, FARTHEST_LIMIT);
+  let enough = FARTHEST_LIMIT;
   while (enough - tooLow > 1) {
     const middle = (tooLow + enough) >> 1;
     if (canHideMatch(middle)) tooLow = middle;
