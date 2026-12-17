@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-17
+
 ### Fixed
 
 - `exec()` matches an astral character written as two `\uXXXX` escapes under `u` or `v`, as `/\ud83d\ude00/u` on `"😀"`, and no longer partially matches its first half alone
