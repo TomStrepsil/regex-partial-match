@@ -1,8 +1,8 @@
 import type { Backreference } from "../../partialMatchRegExp/part.ts";
 import capturesEndOf, { type CapturesEnd } from "./capturesEnd.ts";
 import { lowestExactLimit, type ExactSearch } from "./exactSearch.ts";
-import { includesIgnoringCase } from "./ignoringCase.ts";
 import type { LimitDetector } from "./limitDetector.ts";
+import literal from "./literal.ts";
 
 export type LimitCheck = (
   match: RegExpExecArray | null,
@@ -35,6 +35,7 @@ export default function limitCheckOf(
   );
   const honoursLastIndex = regex.global || regex.sticky;
   const isUnicode = regex.unicode || regex.unicodeSets;
+  const readsAs = (ignoresCase ? "i" : "") + (isUnicode ? "u" : "");
   let capturesEnd: CapturesEnd | null | undefined;
   let detect: LimitDetector | null | undefined;
   let checkedInput: string | undefined;
@@ -54,9 +55,10 @@ export default function limitCheckOf(
 
   function occursEarlier(length: number, input: string) {
     const end = input.slice(-length);
-    return ignoresCase
-      ? includesIgnoringCase(input.slice(0, -1), end, isUnicode)
-      : input.indexOf(end) < input.length - length;
+    const first = readsAs
+      ? input.search(literal(end, readsAs))
+      : input.indexOf(end);
+    return first < input.length - length;
   }
 
   function canCaptureLast(length: number, input: string) {

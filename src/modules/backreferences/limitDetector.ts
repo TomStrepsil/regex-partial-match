@@ -33,7 +33,7 @@ import renumberRawBackreferences, {
 import { minimumOf } from "../quantifierBounds.ts";
 import { decodeGroupName, groupNameOf } from "./groupName.ts";
 import { withoutHiddenGroups } from "./hiddenGroups.ts";
-import { startsWithIgnoringCase } from "./ignoringCase.ts";
+import literal from "./literal.ts";
 import renderBackreference, {
   RUN_OUT_BRANCH_GROUPS
 } from "./renderBackreference.ts";
@@ -220,6 +220,7 @@ export default function buildLimitDetector(
     return part + "(?=(" + upToOnePast(limit) + "))" + OPTIONAL_ATOM_OPENING;
   });
   const regex = new RegExp(source.join(""), flags);
+  const isUnicode = regex.unicode || regex.unicodeSets;
 
   return (input, start) => {
     const match = execFrom(regex, input, start);
@@ -231,14 +232,12 @@ export default function buildLimitDetector(
     const capture = (isNumericBackreference(backreference)
       ? match[backreference.ref + shiftForGroup[backreference.ref]]
       : match.groups?.[decodeGroupName(backreference.ref)]) as string;
+    const readsAs =
+      (backreference.caseInsensitive ? "i" : "") + (isUnicode ? "u" : "");
     const startsWithRest =
       capture.length > rest.length &&
-      (backreference.caseInsensitive
-        ? startsWithIgnoringCase(
-            capture,
-            rest,
-            regex.unicode || regex.unicodeSets
-          )
+      (readsAs
+        ? literal(rest, readsAs + "y").test(capture)
         : capture.startsWith(rest));
     return startsWithRest ? withoutHiddenGroups(match, hiddenGroups, 1) : null;
   };

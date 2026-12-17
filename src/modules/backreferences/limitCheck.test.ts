@@ -461,6 +461,20 @@ describe("a backreference running out of input past longestPartial", () => {
     expect(resultOf(new Short(pattern).exec(input))).toEqual([1213, distinct, distinct]);
   });
 
+  it("takes no half of an astral character for the start of a capture, under u", () => {
+    const pattern = /^([^-]+)-\1/u;
+    const input = "abc😀xabc\ud83dz-abc\ud83d";
+    expect(new PartialMatchRegExp(pattern).exec(input)).toBeNull();
+    expect(new Short(pattern).exec(input)).toBeNull();
+  });
+
+  it("finds no ending of the input inside an astral character, under u", () => {
+    const pattern = /^([^-]+)-(?=\1)/u;
+    const input = `😀${"a".repeat(512)}-\ude00${"a".repeat(512)}`;
+    expect(pattern.test(`${input}a`)).toBe(false);
+    expect(new PartialMatchRegExp(pattern).exec(input)).toBeNull();
+  });
+
   it.each(["g", "y"])("finds a capture a lookbehind read before lastIndex, with just past the limit left after it, under %s", (flags) => {
     const pattern = new RegExp("(?<=(\\w+)-)\\1", flags);
     pattern.lastIndex = 5;
