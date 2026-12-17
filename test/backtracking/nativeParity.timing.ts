@@ -13,6 +13,10 @@ const DEPTH_GROWTH = 4;
 const TOLERATED_GROWTH = 8;
 const TOLERATED_GROWTH_SLACK_MS = 1;
 
+const NEAR_DUPLICATES = ("a".repeat(80) + "k-" + "a".repeat(80) + "z ")
+  .repeat(800)
+  .trimEnd();
+
 function elapsedMs(run: () => unknown) {
   const start = performance.now();
   run();
@@ -147,6 +151,62 @@ describe("backtracking against the native pattern", () => {
   ])(
     "costs %s no more than the bounded multiple of the native time that running out part way adds, on input longer than longestPartial",
     expectNearNativeTimeRunningOutPartWay
+  );
+
+  it.each([
+    [/^(?:(a+|c!))+!\1/, "a".repeat(20) + "c!".repeat(40)],
+    [/(\w+)\1(?<=x)/, "a".repeat(400) + "b" + "a".repeat(90)],
+    [/([\w -]+)=\1/, "foo-bar ".repeat(100)],
+    [/(.+)\1(?<=x)/, "a".repeat(800) + "\n" + "a".repeat(200)],
+    [/(.+)\1(?<=x)/, "a".repeat(800) + "\n" + "a".repeat(500)],
+    [/(\w+)-\1!/, NEAR_DUPLICATES],
+    [/(\w+)(?=-\1)x/, NEAR_DUPLICATES],
+    [/(?=(\w+)-\1)\w+!/, NEAR_DUPLICATES]
+  ])(
+    "costs %s no more than the bounded multiple of the native time that running out part way adds, on input whose end occurs earlier in it, so that a second pattern looks past longestPartial",
+    (pattern, input) => {
+      const { native, partial } = timesOf(pattern, input);
+      expect(partial).toBeLessThanOrEqual(
+        native * TOLERATED_RATIO_RUNNING_OUT_PART_WAY + TOLERATED_SLACK_MS
+      );
+    }
+  );
+
+  it.each([/^([\w ]+?)=\1;/, /^([\w ]+?)=\1;/i, /^([\w ]+?)=\1;/y])(
+    "takes tokens matched by %s off the front of an input four times as long in no more than twice the linear share of time, where the group can capture the end of the input",
+    (pattern) => {
+      const partial = new PartialMatchRegExp(pattern);
+      const tokens = (count: number) =>
+        Array.from({ length: count }, (_, id) => {
+          const token = `token ${String(id)}`;
+          return `${token}=${token};`;
+        }).join("");
+      const unfinished = "an unfinished token whose ending occurs nowhere earlier in the input at all";
+
+      function tokeniseMs(count: number) {
+        const input = tokens(count) + unfinished;
+        const times: number[] = [];
+        for (let attempt = 0; attempt < RUNS; attempt++)
+          times.push(
+            elapsedMs(() => {
+              let rest = input;
+              for (let token = 0; token < count; token++) {
+                partial.lastIndex = 0;
+                rest = rest.slice(partial.exec(rest)?.[0].length);
+              }
+              expect(rest).toBe(unfinished);
+            })
+          );
+        return median(times);
+      }
+
+      const shortCount = 8000;
+      tokeniseMs(shortCount);
+      const shortMs = tokeniseMs(shortCount);
+      expect(tokeniseMs(shortCount * DEPTH_GROWTH)).toBeLessThanOrEqual(
+        shortMs * TOLERATED_GROWTH + TOLERATED_GROWTH_SLACK_MS
+      );
+    }
   );
 
   const emptyCaptures = [

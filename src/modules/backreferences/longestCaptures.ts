@@ -18,6 +18,7 @@ import {
   type Backreference,
   type Part
 } from "../../partialMatchRegExp/part.ts";
+import { MAY_MATCH_A_STRING } from "../../partialMatchRegExp/constants.ts";
 
 interface Group {
   opening: string;
@@ -31,8 +32,6 @@ const groupOpenedBy = (opening: string): Group => ({
   alternative: 0
 });
 
-const MAY_MATCH_A_STRING = /\\[pq]\{/;
-
 const consumesNothing = (part: string) =>
   part === START_ANCHOR ||
   part === END_ANCHOR ||
@@ -42,7 +41,7 @@ const consumesNothing = (part: string) =>
 export default function longestCaptureOf(
   unicodeSets: boolean
 ) {
-  const longestOfBody = new Map<readonly Part[], number>();
+  const measuredLongest = new Map<readonly Part[], number>();
 
   function measured(body: readonly Part[]) {
     const enclosing: Group[] = [];
@@ -83,12 +82,12 @@ export default function longestCaptureOf(
     return Math.max(group.longest, group.alternative);
   }
 
-  function longestOf(body: readonly Part[] | undefined) {
+  function longestOfBody(body: readonly Part[] | undefined) {
     if (body === undefined) return Infinity;
-    let longest = longestOfBody.get(body);
+    let longest = measuredLongest.get(body);
     if (longest === undefined) {
       longest = measured(body);
-      longestOfBody.set(body, longest);
+      measuredLongest.set(body, longest);
     }
     return longest;
   }
@@ -97,9 +96,9 @@ export default function longestCaptureOf(
     if (capture === undefined) return Infinity;
     let longest = 0;
     for (const body of capture.groupBodies)
-      longest = Math.max(longest, longestOf(body));
+      longest = Math.max(longest, longestOfBody(body));
     return longest;
   }
 
-  return longestCapture;
+  return { longestCapture, longestOfBody };
 }

@@ -10,12 +10,14 @@ import scopeWithModifiers from "../scopeWithModifiers.ts";
 
 export interface BackreferencesOptions {
   /**
-   * The most characters of its group's capture a backreference matches
-   * before the input ends, for the match to count as partial. A longer run
-   * is matched only once the input holds the whole capture. Each
+   * How far into its group's capture a backreference can run out of input
+   * before `exec()` has to search again. That finds the match, or throws a
+   * `RangeError` where it can't tell whether there is one, which takes more
+   * than 512 characters that repeat at the end of the input. Each
    * backreference that fails to match reads up to this many characters
-   * ahead, so a larger value costs more on long input. The `backreferences`
-   * module, which the default `PartialMatchRegExp` binds, uses 64.
+   * ahead, so a larger value costs more on long input, and a smaller one
+   * searches again more often. The `backreferences` module, which the default
+   * `PartialMatchRegExp` binds, uses 64.
    */
   readonly longestPartial: number;
 }
@@ -59,9 +61,10 @@ export function backreferencesWith({
 
 /**
  * The module that matches a backreference against the text its group
- * captured, for `withModules` from `regex-partial-match/core`. A backreference
- * runs out of input part way only within the first 64 characters of its
- * capture; `backreferencesWith` sets another limit.
+ * captured, for `withModules` from `regex-partial-match/core`. `exec()` throws
+ * a `RangeError` where a backreference may run out of input more than 512
+ * characters into its capture and it can't tell; `backreferencesWith` sets
+ * how far one search looks before it searches again.
  *
  * Without it, the `core` class throws a `TypeError` for a pattern whose
  * backreference can only be resolved at match time.

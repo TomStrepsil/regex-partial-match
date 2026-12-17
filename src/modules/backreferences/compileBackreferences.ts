@@ -1,17 +1,20 @@
 import longestCaptureOf from "./longestCaptures.ts";
-import { isRawLookaround } from "../../partialMatchRegExp/atomSyntax.ts";
-import { isBackreference, type Part } from "../../partialMatchRegExp/part.ts";
+import {
+  isBackreference,
+  type Backreference,
+  type Part
+} from "../../partialMatchRegExp/part.ts";
 import { Feature } from "../../partialMatchRegExp/regexFeatures.ts";
 import type { Hooks } from "../../partialMatchRegExp/walk.ts";
 import type { RawLookarounds } from "../../partialMatchRegExp/rawLookaroundInfo.ts";
-import renumberRawBackreferences, {
-  renumberedToken
-} from "../../partialMatchRegExp/renumberRawBackreferences.ts";
-import renderBackreference, {
-  RUN_OUT_BRANCH_GROUPS
-} from "./renderBackreference.ts";
+import exactSearchOf from "./exactSearch.ts";
+import expandBackreferences from "./expandBackreferences.ts";
 import { CompiledBackreferences } from "./compiledBackreferences.ts";
+import limitCheckOf from "./limitCheck.ts";
+import buildLimitDetector from "./limitDetector.ts";
 import { Compiled } from "../../partialMatchRegExp/compilePartial/compiled.ts";
+
+const MODIFIERS = Feature.modifierGroup | Feature.modifierGroupWithRemoval;
 
 let lookbehindSupported: boolean | undefined;
 
@@ -33,59 +36,56 @@ export default function compilerWith(longestPartial: number) {
     rawLookarounds: RawLookarounds,
     groupCount: number
   ) {
-    const longestCapture = longestCaptureOf(flags.indexOf("v") !== -1);
+    const { longestCapture, longestOfBody } = longestCaptureOf(
+      flags.indexOf("v") !== -1
+    );
     const canRunOut = (lookbehindSupported ??= lookbehindParses());
-    const groupsBeforeRunningOut: number[] = [];
-    const partialLengths = parts.map((part) => {
-      if (!isBackreference(part) || part.capture === undefined || !canRunOut)
-        return 0;
-      const longest = Math.min(longestPartial, longestCapture(part) - 1);
-      if (longest > 0) groupsBeforeRunningOut.push(part.capture.groupsBefore);
-      return longest;
-    });
-    const shiftForGroup = [0];
-    let runningOutBefore = 0;
-    for (let group = 1; group <= groupCount; group++) {
-      while (groupsBeforeRunningOut[runningOutBefore] < group) runningOutBefore++;
-      shiftForGroup.push(runningOutBefore * RUN_OUT_BRANCH_GROUPS);
-    }
-
-    const hiddenGroups: number[] = [];
-    let source = "";
-    let rawLookaroundCount = 0;
-    parts.forEach((part, index) => {
-      if (isBackreference(part)) {
-        source += renderBackreference(
-          renumberedToken(part, shiftForGroup),
-          partialLengths[index],
-          () => {
-            const hiddenGroup =
-              groupsBeforeRunningOut[hiddenGroups.length] +
-              hiddenGroups.length * RUN_OUT_BRANCH_GROUPS +
-              1;
-            hiddenGroups.push(hiddenGroup);
-            return hiddenGroup;
-          },
-          () => ""
-        );
-      } else if (isRawLookaround(part)) {
-        const info = rawLookarounds[rawLookaroundCount++];
-        source += info
-          ? renumberRawBackreferences(part, info, shiftForGroup)
-          : part;
-      } else {
-        source += part;
-      }
-    });
-
-    const regex = new RegExp(source, flags);
+    const longestPrefixes = parts.map((part) =>
+      isBackreference(part) && part.capture !== undefined && canRunOut
+        ? longestCapture(part) - 1
+        : 0
+    );
+    const expandWith = (limit: number) =>
+      expandBackreferences(
+        parts,
+        flags,
+        rawLookarounds,
+        groupCount,
+        longestPrefixes,
+        limit
+      );
+    const { regex, hiddenGroups, partialLengths } = expandWith(longestPartial);
+    const pastLimit = parts.filter(
+      (part, index): part is Backreference =>
+        longestPrefixes[index] > longestPartial
+    );
     const nativeMayStartEarlier =
       (featureMask & Feature.lookaroundCapture) !== 0;
     const nativeWinsAtSameStart = parts.some(
       (part) =>
         isBackreference(part) && part.capture?.readsLookaheadCapture === true
     );
-    return hiddenGroups.length === 0 && !nativeMayStartEarlier
+    const limitCheck =
+      pastLimit.length > 0
+        ? limitCheckOf(
+            regex,
+            longestPartial,
+            pastLimit,
+            longestOfBody,
+            (featureMask & MODIFIERS) !== 0,
+            () =>
+              buildLimitDetector(
+                parts,
+                rawLookarounds,
+                flags,
+                longestPartial,
+                partialLengths,
+                pastLimit
+              ),
+            exactSearchOf(longestPartial, expandWith)
+          )
+        : undefined;
+    return hiddenGroups.length === 0 && !nativeMayStartEarlier && !limitCheck
       ? new Compiled(regex, parts, featureMask, hooks)
       : new CompiledBackreferences(
           regex,
@@ -93,6 +93,7 @@ export default function compilerWith(longestPartial: number) {
           partialLengths,
           nativeMayStartEarlier,
           nativeWinsAtSameStart,
+          limitCheck,
           parts,
           featureMask,
           hooks

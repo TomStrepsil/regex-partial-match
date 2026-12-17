@@ -41,9 +41,12 @@ export default function hitEnd(
   match: RegExpExecArray
 ): boolean {
   const compiled = compiledOf(partial);
-  return tookTruncationBranch(
-    (compiled.probe ??= buildTruncationProbe(compiled, partial.flags)),
-    match.input,
-    match.index
+  return (
+    compiled.readEndPastLimit?.(match) === true ||
+    tookTruncationBranch(
+      (compiled.probe ??= buildTruncationProbe(compiled, partial.flags)),
+      match.input,
+      match.index
+    )
   );
 }

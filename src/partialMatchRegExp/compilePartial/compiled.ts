@@ -20,6 +20,8 @@ export class Compiled {
     this.honoursLastIndex = regex.global || regex.sticky;
   }
 
+  readEndPastLimit?(match: RegExpExecArray): boolean;
+
   exec(partial: RegExp, input: string): RegExpExecArray | null {
     const { regex } = this;
     const match = execFrom(regex, input, partial.lastIndex);

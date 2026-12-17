@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `exec()` matches an astral character written as two `\uXXXX` escapes under `u` or `v`, as `/\ud83d\ude00/u` on `"😀"`, and no longer partially matches its first half alone
+- A backreference that runs out of input further into its capture than `longestPartial` no longer gives a wrong match or none: `exec()` finds the right one, or throws `RangeError` where the input's last 513 characters also occur earlier in it and it can't tell
 
 ## [2.2.1] - 2026-10-28
 

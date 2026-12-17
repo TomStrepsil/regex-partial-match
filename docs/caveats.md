@@ -88,9 +88,24 @@ The following cases remain atomic (full native value or exactly at true end of i
 
 - **Backreferences inside lookbehinds and negative lookarounds.** These are verbatim contexts — the value a lookbehind or negative lookahead requires must be fully present or fully absent, so there's no partial-prefix position to expand into.
 - **A forward reference** — `\1` written before group 1 opens, or referencing it while it's still open (a self-reference inside the group's own body, e.g. `\1` in `/^(\1a)$/`). Per ECMAScript the engine always resolves it to empty there (it can't have participated yet, even on a later iteration of an enclosing quantifier), so there's no real value being withheld.
-- **A prefix longer than [`longestPartial`](./modules/backreferences.md#%EF%B8%8F-longestpartial)** (64 characters in the `backreferences` module, or another limit set with `backreferencesWith()`). `/(\w+)-\1/` matches `"abcd-abc"` from index 0, but with `longestPartial` set to 2 only from index 5, where `"abc"` is a prefix of a full match on its own.
 - **Every backreference, on an engine without lookbehind.** The check of a prefix needs one, so such an engine gets atomic backreferences throughout.
 - **A `\k<name>` written before a later declaration of its duplicated name.** ECMAScript permits a duplicated name only across disjoint alternatives. This one is stricter than the rest — see [docs/modules/backreferences.md](./modules/backreferences.md#duplicate-named-groups) for why, and for the workaround.
+
+### Long captures can throw
+
+Where a backreference may run out of input more than [`longestPartial`](./modules/backreferences.md#%EF%B8%8F-longestpartial) characters into its capture (64 in the `backreferences` module), `exec()` searches again to find the match. Beyond 512 characters, or `longestPartial` if it's higher, it may not be able to tell, and throws a `RangeError` rather than return a wrong result:
+
+```javascript
+const partial = new PartialMatchRegExp(/(.+)\1/);
+const twoRulers = (length) => `${"-".repeat(length)}\n${"-".repeat(length)}`;
+
+partial.exec(twoRulers(512)); // matches the first ruler
+partial.exec(twoRulers(600)); // RangeError
+```
+
+It can happen only where the input's last 513 characters also occur earlier in it, and the group can capture them, or [might](./modules/backreferences.md#past-the-limit), as in a pattern with a modifier group. `(\w+)` can't capture a space or a `<`, so it's very rare with names, tags and words. It's likelier with a group such as `(.+)`, on long rulers or lines that share a long start, and there it can throw on input the original pattern matches in full.
+
+`test()`, `match()`, `replace()` and `split()` throw too, as they call `exec()`. The result may have been a match or `null`, so treat the error as "unknown". Wait for more input, give the group a maximum (`(\w{1,513})`), or bind a module with a higher limit.
 
 ### Captures on a partial match
 
@@ -137,7 +152,7 @@ The transform keeps the original pattern's backtracking: a pattern that backtrac
 Two shapes cost more:
 
 - **A caret that can't hold after a group of alternatives repeated a fixed minimum number of times**, where the input ends inside the repetition, as in `/(?:a|b){24}^/` or `/(?:\d|[a-f]){24}(?=^)/` on `"a"`. Every alternative can match the end of the input, so the engine tries every way to fill the repetitions the input can't before the caret fails, and the time doubles with each one. Outside multiline scope, which `(?-m:^)` restores under the `m` flag, such a pattern matches only where the repetitions match nothing. A caret under `m` costs nothing extra. Merging single-character alternatives into one class avoids it: `/[ab]{24}^/`.
-- **A backreference retried many times**, as in `/(\w+)\1(?<=x)/` on a run of `a` followed by `!`. Each failing attempt reads up to [`longestPartial`](./modules/backreferences.md#%EF%B8%8F-longestpartial) characters ahead, so the cost is a multiple of the original's that grows with it. It stays polynomial. A lower `longestPartial` reduces it, and `0` removes it.
+- **A backreference retried many times**, as in `/(\w+)\1(?<=x)/` on a run of `a` followed by `!`. Each failing attempt reads up to [`longestPartial`](./modules/backreferences.md#%EF%B8%8F-longestpartial) characters ahead, so the cost is a multiple of the original's that grows with it. It stays polynomial. A lower `longestPartial` reduces it. [Searching again](./modules/backreferences.md#past-the-limit) adds to that: the most seen was 19 times the original's cost, against 24 for the first search.
 
 A stream that re-runs a growing input repeats the cost on every call. Capping how much input it holds for one candidate match bounds it.
 

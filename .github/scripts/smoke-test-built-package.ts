@@ -258,18 +258,24 @@ async function assertBackreferencesWithBehaves(
   const Default = withModules(
     backreferences as Parameters<typeof withModulesType>[0]
   ) as unknown as PartialMatchRegExpConstructor;
-  const Short = withModules(
-    configured({ longestPartial: 2 })
+  const Long = withModules(
+    configured({ longestPartial: 600 })
   ) as unknown as PartialMatchRegExpConstructor;
   assert.equal(
     new Default(/(\w+)-\1/).exec("abcd-abc")?.index,
     0,
     "the backreferences module does not run a backreference out part way through its capture"
   );
+  const twoRulers = `${"-".repeat(600)}\n${"-".repeat(600)}`;
+  assert.throws(
+    () => new Default(/(.+)\1/).exec(twoRulers),
+    RangeError,
+    "the backreferences module searches further than 512 characters into a capture"
+  );
   assert.equal(
-    new Short(/(\w+)-\1/).exec("abcd-abc")?.index,
-    5,
-    "longestPartial: 2 still runs a backreference out more than two characters into its capture"
+    new Long(/(.+)\1/).exec(twoRulers)?.[0].length,
+    600,
+    "longestPartial: 600 does not search 600 characters into a capture"
   );
   assert.throws(
     () => configured({ longestPartial: -1 }),
