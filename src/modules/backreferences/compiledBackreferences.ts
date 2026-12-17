@@ -5,6 +5,11 @@ import { RUN_OUT_BRANCH_GROUPS } from "./renderBackreference.ts";
 import { withoutHiddenGroups } from "./hiddenGroups.ts";
 import type { LimitCheck } from "./limitCheck.ts";
 
+function startFrom(lastIndex: number) {
+  const start = Math.floor(lastIndex);
+  return start > 0 ? start : 0;
+}
+
 export class CompiledBackreferences extends Compiled {
   private readonly foundPastLimit = new WeakSet<RegExpExecArray>();
 
@@ -34,23 +39,27 @@ export class CompiledBackreferences extends Compiled {
       this.hiddenGroups,
       RUN_OUT_BRANCH_GROUPS
     );
-    const hidden = limitCheck && limitCheck(match, input, start);
-    if (hidden === undefined) return match;
-    regex.lastIndex = hidden.index + hidden[0].length;
-    this.foundPastLimit.add(hidden);
-    return hidden;
+    const settled = limitCheck && limitCheck(match, input, start);
+    if (settled === undefined) return match;
+    if (settled === null) regex.lastIndex = 0;
+    else {
+      regex.lastIndex = settled.index + settled[0].length;
+      this.foundPastLimit.add(settled);
+    }
+    return settled;
   }
 
   override exec(partial: RegExp, input: string) {
     const text = "".concat(input);
     const { regex, honoursLastIndex } = this;
-    const start = honoursLastIndex ? partial.lastIndex : 0;
+    const start = honoursLastIndex ? startFrom(partial.lastIndex) : 0;
     const match = this.search(text, start);
     const { nativeWinsAtSameStart, nativeMayStartEarlier } = this;
     if (
       nativeMayStartEarlier &&
       (match === null || match.index > start || nativeWinsAtSameStart)
     ) {
+      if (honoursLastIndex) partial.lastIndex = start;
       const nativeMatch = RegExp.prototype.exec.call(partial, text);
       if (
         nativeMatch !== null &&

@@ -404,6 +404,63 @@ describe("a backreference running out of input past longestPartial", () => {
     expect(resultOf(new Short(/(\w+)-\1/).exec(input))).toEqual([0, "abcd-abc", "abcd"]);
   });
 
+  it("returns null where an exact search finds no match, though one within the limit does", () => {
+    const partial = new Short(/^(?=(a+)-\1|a)\1aaaa-aaaa/g);
+    partial.lastIndex = 0;
+    expect(partial.exec("aaaa-aaa")).toBeNull();
+    expect(partial.lastIndex).toBe(0);
+  });
+
+  it("keeps the halves of surrogate pairs apart when comparing the rest of the input with the capture", () => {
+    const pattern = /([^-]+)-\1/iu;
+    const capture = "\udc00".repeat(66) + "𐀀";
+    const rest = "\udc00".repeat(65) + "\ud800";
+    const input = `${capture}-${rest}`;
+    expect(pattern.exec(`${input}-${rest}`)?.index).toBe(69);
+    expect(resultOf(new PartialMatchRegExp(pattern).exec(input))).toEqual([69, rest, rest]);
+  });
+
+  it.each([
+    [/(?=(.+)-\1)/i, `${"ß".repeat(300)}-${"ß".repeat(300)}`],
+    [/(.+)\1/u, `${"😀".repeat(300)}\n${"😀".repeat(300)}`]
+  ])("measures the ending of the input in the characters %s reads, matching as the native pattern does", (pattern, input) => {
+    expect(resultOf(new PartialMatchRegExp(pattern).exec(input))).toEqual(
+      resultOf(pattern.exec(input))
+    );
+  });
+
+  it("measures how far a backreference ran out in the characters a u pattern reads", () => {
+    const emoji = "😀".repeat(300);
+    const pattern = /^([^-]+)-(?=\1)/u;
+    expect(pattern.exec(`${emoji}x-${emoji}x`)?.[0]).toBe(`${emoji}x-`);
+    expect(resultOf(new PartialMatchRegExp(pattern).exec(`${emoji}x-${emoji}`))).toEqual([
+      0,
+      `${emoji}x-`,
+      `${emoji}x`
+    ]);
+  });
+
+  it("reads lastIndex once, as a native pattern does", () => {
+    const readsOf = (partial: RegExp, input: string) => {
+      let reads = 0;
+      partial.lastIndex = {
+        valueOf: () => (reads++ === 0 ? 0 : 5)
+      } as unknown as number;
+      return [resultOf(partial.exec(input)), reads];
+    };
+    expect(readsOf(/(\w+)-\1/g, "abcd-abcd")).toEqual([[0, "abcd-abcd", "abcd"], 1]);
+    expect(readsOf(new Short(/(\w+)-\1/g), "abcd-abc")).toEqual([[0, "abcd-abc", "abcd"], 1]);
+  });
+
+  it("returns null without searching where lastIndex is past the end of the input", () => {
+    const ruler = "-".repeat(600);
+    const partial = new PartialMatchRegExp(/(.+)(?=\1)/g);
+    const input = `${ruler}\n${ruler}`;
+    partial.lastIndex = input.length + 1;
+    expect(partial.exec(input)).toBeNull();
+    expect(partial.lastIndex).toBe(0);
+  });
+
   it.each(["g", "y"])("searches an input for its own ending once, however many matches %s finds in it", (flags) => {
     const input = "ab-ab ".repeat(50);
     const partial = new Short(/([\w -]+?)-\1 /, flags);

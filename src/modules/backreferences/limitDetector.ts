@@ -33,6 +33,7 @@ import renumberRawBackreferences, {
 import { minimumOf } from "../quantifierBounds.ts";
 import { decodeGroupName, groupNameOf } from "./groupName.ts";
 import { withoutHiddenGroups } from "./hiddenGroups.ts";
+import oneUnitPerCharacter from "./oneUnitPerCharacter.ts";
 import renderBackreference, {
   RUN_OUT_BRANCH_GROUPS
 } from "./renderBackreference.ts";
@@ -49,10 +50,10 @@ const startsIgnoringCase = (
 ) =>
   new RegExp(
     "^([\\s\\S]{" +
-      String(isUnicode ? Array.from(rest).length : rest.length) +
-      "})\\1",
+      String(oneUnitPerCharacter(rest, isUnicode).length) +
+      "})\\n\\1",
     isUnicode ? "iu" : "i"
-  ).test(rest + capture);
+  ).test(rest + "\n" + capture);
 
 const isRequiredTwice = (parts: readonly Part[], index: number) => {
   const quantifier = parts[index + 1];
