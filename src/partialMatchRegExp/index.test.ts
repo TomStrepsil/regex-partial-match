@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import PartialMatchRegExp from "./index.ts";
 import features from "../features/index.ts";
 import hitEnd from "../hitEnd/index.ts";
+import { compiledOf } from "./partialMatchInternals.ts";
 
 describe("PartialMatchRegExp", () => {
   it("is an instance of RegExp", () => {
@@ -636,6 +637,127 @@ describe("PartialMatchRegExp", () => {
         expect(() => native.exec(input)).toThrow(TypeError);
         const partial = Object.freeze(new PartialMatchRegExp(source, flags));
         expect(() => partial.exec(input)).toThrow(TypeError);
+      }
+    );
+  });
+
+  describe("an engine that gives up and returns null, as JavaScriptCore does past its backtracking limit", () => {
+    const givingUp = (source: string, flags = "") => {
+      const partial = new PartialMatchRegExp(source, flags);
+      const compiled = compiledOf(partial);
+      compiled.regex.exec = () => null;
+      return partial;
+    };
+
+    it.each([
+      ["ab", ""],
+      ["ab", "g"],
+      ["ab", "m"],
+      ["(a)\\1+", ""],
+      ["(a)\\1+(?<=b)", ""],
+      ["(?=(y))\\1z", ""],
+      ["(?=(x))(x)\\2?y", ""],
+      ["a(?=b)|\\b|$", ""]
+    ])(
+      "throws a RangeError from /%s/%s, which matches at least the end of the input",
+      (source, flags) => {
+        const partial = givingUp(source, flags);
+        expect(() => partial.exec("xyz")).toThrow(RangeError);
+        expect(() => partial.test("xyz")).toThrow(RangeError);
+        expect(() => "xyz".match(partial)).toThrow(RangeError);
+        expect(() => "xyz".replace(partial, "-")).toThrow(RangeError);
+      }
+    );
+
+    it.each([
+      ["", 0, "ab", ["ab", "a"], 0],
+      ["g", 2, "abab", ["ab", "a"], 4],
+      ["g", -1, "abab", ["ab", "a"], 2]
+    ])(
+      "returns a native match where the search starts and a backreference reads a lookahead's capture, with flags %j from %i in %j",
+      (flags, start, input, expected, lastIndex) => {
+        const partial = givingUp("(?=(a))\\1b", flags);
+        partial.lastIndex = start;
+        const match = partial.exec(input);
+        expect(match && Array.from(match)).toEqual(expected);
+        expect(match?.index).toBe(Math.max(0, start));
+        expect(partial.lastIndex).toBe(lastIndex);
+      }
+    );
+
+    it.each([
+      ["finds a later match", "xab"],
+      ["finds nothing", "xyz"]
+    ])(
+      "throws, and leaves lastIndex where it was, where the native pattern %s",
+      (_, input) => {
+        const partial = givingUp("(?=(a))\\1b", "g");
+        partial.lastIndex = -1;
+        expect(() => partial.exec(input)).toThrow(RangeError);
+        expect(partial.lastIndex).toBe(-1);
+      }
+    );
+
+    it("throws once lastIndex reaches the end of the input under g", () => {
+      const partial = givingUp("ab", "g");
+      partial.lastIndex = 3;
+      expect(() => partial.exec("xyz")).toThrow(RangeError);
+    });
+
+    it.each([
+      ["^ab", ""],
+      ["^ab", "m"],
+      ["a(?=^)", ""],
+      ["(?<!^)a", ""],
+      ["ab", "y"],
+      ["ab", "gy"]
+    ])(
+      "returns null from /%s/%s, which can fail before the end of the input",
+      (source, flags) => {
+        expect(givingUp(source, flags).exec("xyz")).toBeNull();
+      }
+    );
+
+    it("returns null where lastIndex is past the end of the input under g", () => {
+      const partial = givingUp("ab", "g");
+      partial.lastIndex = 4;
+      expect(partial.exec("xyz")).toBeNull();
+    });
+
+    it("leaves lastIndex where it was when it throws, as V8 does when its stack overflows", () => {
+      const partial = givingUp("ab", "g");
+      partial.lastIndex = 2;
+      expect(() => partial.exec("xyz")).toThrow(RangeError);
+      expect(partial.lastIndex).toBe(2);
+    });
+
+    it("throws where lastIndex is past the end of the input without g, which ignores it", () => {
+      const partial = givingUp("ab");
+      partial.lastIndex = 4;
+      expect(() => partial.exec("xyz")).toThrow(RangeError);
+    });
+
+    it("measures a number passed as the input as the text it's read as", () => {
+      const partial = new PartialMatchRegExp(/ab/g);
+      partial.lastIndex = 6;
+      expect(partial.exec(12345 as unknown as string)).toBeNull();
+    });
+
+    it("splits as native does, through a sticky copy that fails at every other place", () => {
+      expect("a,b,".split(new PartialMatchRegExp(/,/))).toEqual(
+        "a,b,".split(/,/)
+      );
+    });
+
+    it.each([
+      ["a(b^)", "a"],
+      ["(?:a|b){3}^", "x"],
+      ["a(?=^)", "a"],
+      ["^ab", "x"]
+    ])(
+      "keeps the null a pattern with a caret returns where nothing gave up, /%s/ on %j",
+      (source, input) => {
+        expect(new PartialMatchRegExp(source).exec(input)).toBeNull();
       }
     );
   });

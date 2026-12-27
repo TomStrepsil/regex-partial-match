@@ -1,4 +1,7 @@
-import { Compiled } from "../../partialMatchRegExp/compilePartial/compiled.ts";
+import {
+  Compiled,
+  gaveUpError
+} from "../../partialMatchRegExp/compilePartial/compiled.ts";
 import type { Part } from "../../partialMatchRegExp/part.ts";
 import type { Hooks } from "../../partialMatchRegExp/walk.ts";
 import { RUN_OUT_BRANCH_GROUPS } from "./renderBackreference.ts";
@@ -52,25 +55,28 @@ export class CompiledBackreferences extends Compiled {
   override exec(partial: RegExp, input: string) {
     const text = "".concat(input);
     const { regex, honoursLastIndex } = this;
-    const start = honoursLastIndex ? startFrom(partial.lastIndex) : 0;
+    const { lastIndex } = partial;
+    const start = honoursLastIndex ? startFrom(lastIndex) : 0;
     const match = this.search(text, start);
+    const gaveUp = match === null && this.alwaysMatches(text, start);
+    const earliest = match ? match.index : gaveUp ? start : Infinity;
     const { nativeWinsAtSameStart, nativeMayStartEarlier } = this;
-    if (
-      nativeMayStartEarlier &&
-      (match === null || match.index > start || nativeWinsAtSameStart)
-    ) {
+    if (nativeMayStartEarlier && (earliest > start || nativeWinsAtSameStart)) {
       if (honoursLastIndex) partial.lastIndex = start;
       const nativeMatch = RegExp.prototype.exec.call(partial, text);
       if (
         nativeMatch !== null &&
-        (match === null ||
-          nativeMatch.index < match.index ||
-          (nativeWinsAtSameStart && nativeMatch.index === match.index))
+        (nativeMatch.index < earliest ||
+          (nativeWinsAtSameStart && nativeMatch.index === earliest))
       ) {
         if (match !== null && this.readEndPastLimit(match))
           this.foundPastLimit.add(nativeMatch);
         return nativeMatch;
       }
+    }
+    if (gaveUp) {
+      partial.lastIndex = lastIndex;
+      throw gaveUpError();
     }
     if (honoursLastIndex) partial.lastIndex = regex.lastIndex;
     return match;

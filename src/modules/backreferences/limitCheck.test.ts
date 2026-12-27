@@ -537,4 +537,90 @@ describe("a backreference running out of input past longestPartial", () => {
       indexOf.mockRestore();
     }
   });
+
+  describe("an engine that gives up and returns null, as JavaScriptCore does past its backtracking limit", () => {
+    const givingUpOn = <Result>(
+      givenUp: readonly number[],
+      input: string,
+      run: () => Result
+    ) => {
+      const exec = Object.getOwnPropertyDescriptor(RegExp.prototype, "exec")
+        ?.value as (this: RegExp, text: string) => RegExpExecArray | null;
+      let searches = 0;
+      const spy = vi
+        .spyOn(RegExp.prototype, "exec")
+        .mockImplementation(function (this: RegExp, text) {
+          return text === input && givenUp.includes(++searches)
+            ? null
+            : exec.call(this, text);
+        });
+      try {
+        return run();
+      } finally {
+        spy.mockRestore();
+      }
+    };
+    const gaveUp = new RangeError("The engine gave up before finding a match");
+
+    it.each([
+      ["first and second", [1, 2], "(\\w+)-\\1", "abcd-abc", ""],
+      ["first and second", [1, 2], "(\\w+)-\\1", "abcd-abc", "g"],
+      ["exact", [2], "(\\w+)-(?=\\1)", "abcd-abc", ""],
+      ["exact", [2], "(\\w+)-\\1{2}", "abcd-abc", "g"],
+      ["exact", [3], "(\\w+)-\\1", "abcd-abce-abcd-abc", ""]
+    ])(
+      "throws where it gives up on the %s search (number %j) for /%s/ on %j with flags %j",
+      (_, givenUp, source, input, flags) => {
+        const partial = new Short(source, flags);
+        expect(partial.exec(input)).not.toBeNull();
+        partial.lastIndex = 0;
+        expect(() =>
+          givingUpOn(givenUp, input, () => partial.exec(input))
+        ).toThrow(gaveUp);
+        expect(partial.lastIndex).toBe(0);
+      }
+    );
+
+    it.each([
+      ["first", 1, "abcd-abc", [0, "abcd-abc", "abcd"], 8, true],
+      ["first", 1, "-abcd-abc", [1, "abcd-abc", "abcd"], 9, true],
+      ["second", 2, "abcd-abcd xyz", [0, "abcd-abcd", "abcd"], 9, false],
+      ["second", 2, "abcd-abcd xyxyxy", [0, "abcd-abcd", "abcd"], 9, false]
+    ])(
+      "returns the match the other search finds where it gives up on the %s search (number %i) only, on %j",
+      (_, search, input, expected, lastIndex, readEnd) => {
+        const partial = new Short(/(\w+)-\1/g);
+        const match = givingUpOn([search], input, () => partial.exec(input));
+        expect(resultOf(match)).toEqual(expected);
+        expect(partial.lastIndex).toBe(lastIndex);
+        expect(match && hitEnd(partial, match)).toBe(readEnd);
+      }
+    );
+
+    it("reports the end of the input as read by a native match it returns where it gives up on the first search, since a backreference may have run out past the limit", () => {
+      const input = "aabb-aab";
+      const partial = new Short(/(?=(\w+)(?:-\1)?)(?:\1-\1|a)/);
+      const match = givingUpOn([1], input, () => partial.exec(input));
+      expect(resultOf(match)).toEqual([0, "a", "aabb"]);
+      expect(match && hitEnd(partial, match)).toBe(true);
+      expect(hitEndOf(partial, input)).toBe(true);
+    });
+
+    it.each([
+      ["second", 2, "^(\\w+)-\\1", ""],
+      ["second", 2, "(\\w+)-\\1", "y"],
+      ["exact", 2, "^(\\w+)-(?=\\1)", ""],
+      ["exact", 2, "(\\w+)-(?=\\1)", "y"]
+    ])(
+      "returns null where it gives up on the %s search (number %i) for /%s/%s, which can fail before the end of the input",
+      (_, search, source, flags) => {
+        const input = "abcd-abc";
+        expect(
+          givingUpOn([search], input, () =>
+            new Short(source, flags).exec(input)
+          )
+        ).toBeNull();
+      }
+    );
+  });
 });
