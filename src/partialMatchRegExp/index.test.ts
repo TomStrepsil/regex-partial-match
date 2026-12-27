@@ -743,6 +743,40 @@ describe("PartialMatchRegExp", () => {
       expect(partial.exec(12345 as unknown as string)).toBeNull();
     });
 
+    it("reads the input as text once, so a match that isn't there isn't taken for giving up", () => {
+      const partial = new PartialMatchRegExp(/ab/g);
+      partial.lastIndex = 2;
+      const texts = ["x", "xxxx"];
+      const input = { toString: () => texts.shift() };
+      expect(partial.exec(input as unknown as string)).toBeNull();
+      expect(texts).toEqual(["xxxx"]);
+    });
+
+    it("reads lastIndex as a number once, so a match that isn't there isn't taken for giving up", () => {
+      const partial = new PartialMatchRegExp(/ab/g);
+      const starts = [4, 0];
+      partial.lastIndex = {
+        valueOf: () => starts.shift()
+      } as unknown as number;
+      expect(partial.exec("xyz")).toBeNull();
+      expect(starts).toEqual([0]);
+    });
+
+    it("throws where a fractional lastIndex rounds down to the end of the input under g", () => {
+      const partial = givingUp("ab", "g");
+      partial.lastIndex = 3.9;
+      expect(() => partial.exec("xyz")).toThrow(RangeError);
+      expect(partial.lastIndex).toBe(3.9);
+    });
+
+    it.each(["ab", "(ab)\\1+"])(
+      "throws a RangeError from a frozen /%s/, whose lastIndex can't be written",
+      (source) => {
+        const partial = Object.freeze(givingUp(source));
+        expect(() => partial.exec("xyz")).toThrow(RangeError);
+      }
+    );
+
     it("splits as native does, through a sticky copy that fails at every other place", () => {
       expect("a,b,".split(new PartialMatchRegExp(/,/))).toEqual(
         "a,b,".split(/,/)

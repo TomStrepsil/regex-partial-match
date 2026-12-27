@@ -8,6 +8,11 @@ import execFrom from "../execFrom.ts";
 export const gaveUpError = () =>
   new RangeError("The engine gave up before finding a match");
 
+export function startFrom(lastIndex: number) {
+  const start = Math.floor(lastIndex);
+  return start > 0 ? start : 0;
+}
+
 export class Compiled {
   features?: ReadonlySet<RegexFeature>;
   probe?: TruncationProbe;
@@ -30,17 +35,17 @@ export class Compiled {
     return !(
       regex.sticky ||
       featureMask & Feature.startAnchor ||
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-conversion -- exec() coerces its argument, which a caller outside TypeScript can pass as a non-string
-      (regex.global && start > String(input).length)
+      (regex.global && start > input.length)
     );
   }
 
   exec(partial: RegExp, input: string): RegExpExecArray | null {
-    const { regex } = this;
-    const match = execFrom(regex, input, partial.lastIndex);
-    if (match === null && this.alwaysMatches(input, partial.lastIndex))
-      throw gaveUpError();
-    if (this.honoursLastIndex) partial.lastIndex = regex.lastIndex;
+    const text = "".concat(input);
+    const { regex, honoursLastIndex } = this;
+    const start = honoursLastIndex ? startFrom(partial.lastIndex) : 0;
+    const match = execFrom(regex, text, start);
+    if (match === null && this.alwaysMatches(text, start)) throw gaveUpError();
+    if (honoursLastIndex) partial.lastIndex = regex.lastIndex;
     return match;
   }
 }

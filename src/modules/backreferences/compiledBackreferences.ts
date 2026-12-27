@@ -1,17 +1,13 @@
 import {
   Compiled,
-  gaveUpError
+  gaveUpError,
+  startFrom
 } from "../../partialMatchRegExp/compilePartial/compiled.ts";
 import type { Part } from "../../partialMatchRegExp/part.ts";
 import type { Hooks } from "../../partialMatchRegExp/walk.ts";
 import { RUN_OUT_BRANCH_GROUPS } from "./renderBackreference.ts";
 import { withoutHiddenGroups } from "./hiddenGroups.ts";
 import type { LimitCheck } from "./limitCheck.ts";
-
-function startFrom(lastIndex: number) {
-  const start = Math.floor(lastIndex);
-  return start > 0 ? start : 0;
-}
 
 export class CompiledBackreferences extends Compiled {
   private readonly foundPastLimit = new WeakSet<RegExpExecArray>();
@@ -69,13 +65,13 @@ export class CompiledBackreferences extends Compiled {
         (nativeMatch.index < earliest ||
           (nativeWinsAtSameStart && nativeMatch.index === earliest))
       ) {
-        if (match !== null && this.readEndPastLimit(match))
+        if (gaveUp || (match !== null && this.readEndPastLimit(match)))
           this.foundPastLimit.add(nativeMatch);
         return nativeMatch;
       }
     }
     if (gaveUp) {
-      partial.lastIndex = lastIndex;
+      if (honoursLastIndex) partial.lastIndex = lastIndex;
       throw gaveUpError();
     }
     if (honoursLastIndex) partial.lastIndex = regex.lastIndex;

@@ -597,14 +597,20 @@ describe("a backreference running out of input past longestPartial", () => {
       }
     );
 
-    it("reports the end of the input as read by a native match it returns where it gives up on the first search, since a backreference may have run out past the limit", () => {
-      const input = "aabb-aab";
-      const partial = new Short(/(?=(\w+)(?:-\1)?)(?:\1-\1|a)/);
-      const match = givingUpOn([1], input, () => partial.exec(input));
-      expect(resultOf(match)).toEqual([0, "a", "aabb"]);
-      expect(match && hitEnd(partial, match)).toBe(true);
-      expect(hitEndOf(partial, input)).toBe(true);
-    });
+    it.each([
+      ["the first search", [1]],
+      ["both searches", [1, 2]]
+    ])(
+      "reports the end of the input as read by a native match it returns where it gives up on %s, since a backreference may have run out past the limit",
+      (_, givenUp) => {
+        const input = "aabb-aab";
+        const partial = new Short(/(?=(\w+)(?:-\1)?)(?:\1-\1|a)/);
+        const match = givingUpOn(givenUp, input, () => partial.exec(input));
+        expect(resultOf(match)).toEqual([0, "a", "aabb"]);
+        expect(match && hitEnd(partial, match)).toBe(true);
+        expect(hitEndOf(partial, input)).toBe(true);
+      }
+    );
 
     it.each([
       ["second", 2, "^(\\w+)-\\1", ""],
