@@ -42,6 +42,12 @@ const htmlMidRef = htmlFull.slice(0, -6); // inside the closing-tag backreferenc
 const repeatedWordPartial = new PartialMatchRegExp(repeatedWord);
 const htmlTagPartial = new PartialMatchRegExp(htmlTag);
 
+// Inputs over 64 characters take a path the earlier benches never reach. Taking it first here keeps V8's one-off recompile out of mitata's warm-up, which otherwise times these rows one call at a time and roughly doubles them.
+for (let i = 0; i < 1_000; i++) {
+  htmlTagPartial.exec(htmlFull);
+  htmlTagPartial.exec(htmlMidRef);
+}
+
 group("backref — single exec, repeated-word pattern", () => {
   bench("native exec (full match only)", () => repeatedWord.exec(repeatedWordFull));
   bench("PartialMatchRegExp — full match (native fast path)", () =>

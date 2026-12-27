@@ -769,10 +769,33 @@ describe("PartialMatchRegExp", () => {
       expect(partial.lastIndex).toBe(3.9);
     });
 
-    it.each(["ab", "(ab)\\1+"])(
-      "throws a RangeError from a frozen /%s/, whose lastIndex can't be written",
-      (source) => {
-        const partial = Object.freeze(givingUp(source));
+    it.each([
+      ["ab", ""],
+      ["ab", "g"],
+      ["(ab)\\1+", ""],
+      ["(ab)\\1+", "g"]
+    ])(
+      "converts lastIndex to a number as native does, throwing where it can't, from /%s/%s",
+      (source, flags) => {
+        for (const regex of [
+          new RegExp(source, flags),
+          new PartialMatchRegExp(source, flags)
+        ]) {
+          regex.lastIndex = Symbol() as unknown as number;
+          expect(() => regex.exec("abab")).toThrow(TypeError);
+        }
+      }
+    );
+
+    it.each([
+      ["ab", ""],
+      ["ab", "g"],
+      ["(ab)\\1+", ""],
+      ["(ab)\\1+", "g"]
+    ])(
+      "throws a RangeError from a frozen /%s/%s, whose lastIndex can't be written",
+      (source, flags) => {
+        const partial = Object.freeze(givingUp(source, flags));
         expect(() => partial.exec("xyz")).toThrow(RangeError);
       }
     );

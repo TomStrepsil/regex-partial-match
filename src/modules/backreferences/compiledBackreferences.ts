@@ -52,7 +52,8 @@ export class CompiledBackreferences extends Compiled {
     const text = "".concat(input);
     const { regex, honoursLastIndex } = this;
     const { lastIndex } = partial;
-    const start = honoursLastIndex ? startFrom(lastIndex) : 0;
+    const offset = startFrom(lastIndex);
+    const start = honoursLastIndex ? offset : 0;
     const match = this.search(text, start);
     const gaveUp = match === null && this.alwaysMatches(text, start);
     const earliest = match ? match.index : gaveUp ? start : Infinity;
@@ -69,11 +70,9 @@ export class CompiledBackreferences extends Compiled {
           this.foundPastLimit.add(nativeMatch);
         return nativeMatch;
       }
-    }
-    if (gaveUp) {
       if (honoursLastIndex) partial.lastIndex = lastIndex;
-      throw gaveUpError();
     }
+    if (gaveUp) throw gaveUpError();
     if (honoursLastIndex) partial.lastIndex = regex.lastIndex;
     return match;
   }

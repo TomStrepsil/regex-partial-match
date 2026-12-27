@@ -42,7 +42,8 @@ export class Compiled {
   exec(partial: RegExp, input: string): RegExpExecArray | null {
     const text = "".concat(input);
     const { regex, honoursLastIndex } = this;
-    const start = honoursLastIndex ? startFrom(partial.lastIndex) : 0;
+    const offset = startFrom(partial.lastIndex);
+    const start = honoursLastIndex ? offset : 0;
     const match = execFrom(regex, text, start);
     if (match === null && this.alwaysMatches(text, start)) throw gaveUpError();
     if (honoursLastIndex) partial.lastIndex = regex.lastIndex;
