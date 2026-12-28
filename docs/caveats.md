@@ -9,7 +9,7 @@
 - [**Surrogate pair matching**](#surrogate-pair-matching): only whole astral characters match
 - [**Sticky flag (`y`)**](#sticky-flag-y): not suited to progressive input validation
 - [**"String properties"**](#string-properties): match atomically
-- [**Very long repetitions**](#very-long-repetitions): a multi-character group repeated over a few MiB can overflow V8's stack
+- [**Very long repetitions**](#very-long-repetitions): a multi-character group repeated over a few MiB can overflow V8's stack, and JavaScriptCore can give up on a match and return `null`
 
 ## [`.test()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test) behaviour and non-matching results from [`.exec()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/exec) and [`.match()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/match)
 
@@ -198,6 +198,8 @@ An atom repeated by `*`, `+` or `{n,}` (`\S+`, `[^{}]*`, `\w{2,}`) matches runs 
 
 - a quantified group spanning more than one character, as in `/(?:ab)+/` or `/(\w\s)*/`
 - a quantified backreference, or a repetition with a bounded count or minimum in the millions (such as `/\w{1,5000000}/`)
+
+JavaScriptCore (Safari, Bun) has a backtracking limit of its own, and returns `null` once a match passes it rather than throwing, on native patterns too: `/(a*)*b|!/` finds the `!` after 25 `a`s on Bun 1.4, but returns `null` after 26. An unanchored pattern without `y` always matches, at worst `""` at the end of the input, so `exec()` throws `RangeError` rather than return `null` for one, and so do `test()`, `match()` and the other methods that call it. It leaves `lastIndex` as it was. `split()` is the exception: it searches with a sticky copy, so it can miss a separator where the engine gives up. A pattern with a `^` or the `y` flag can fail without the engine giving up, so it returns the engine's `null` as it is.
 
 Split such input into smaller chunks, or quantify atoms without huge bounds where the pattern allows it.
 

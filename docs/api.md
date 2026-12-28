@@ -19,6 +19,8 @@ Available via the default entry point of the package, or via `regex-partial-matc
 
 - A `PartialMatchRegExp` instance that matches partial strings of the original pattern
 
+`exec()`, and the methods that call it except `split()`, throw `RangeError` where the engine gives up on a pattern with no `^` and no `y` flag, which always matches, rather than return `null`; see [Very long repetitions](./caveats.md#very-long-repetitions).
+
 ## `toPartialMatchRegex()`
 
 ```typescript
