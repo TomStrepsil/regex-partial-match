@@ -156,7 +156,7 @@ Three things worth knowing about how these tags line up with the grammar:
 
 [^3]: A scanner fed from a source that can split a surrogate pair across chunks, rather than a [`TextDecoder`](https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder) in streaming mode (`stream: true`, or `TextDecoderStream`), should defer any match ending on a code unit in `0xD800`–`0xDBFF` at the end of the input.
 
-[^4]: The [carets module](https://github.com/TomStrepsil/regex-partial-match/tree/main/docs/modules/carets.md) guesses from a cheap look at the source whether a pattern needs its rules, and when it guesses wrong the pattern is walked a second time with them.
+[^4]: The [carets module](https://github.com/TomStrepsil/regex-partial-match/blob/main/docs/modules/carets.md) guesses from a cheap look at the source whether a pattern needs its rules, and when it guesses wrong the pattern is walked a second time with them.
 
 ## `isPartialMatchRegExp()`
 
