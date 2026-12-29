@@ -121,14 +121,14 @@
     "registry": "https://registry.npmjs.org"
   },
   "devDependencies": {
-    "@eslint/markdown": "^8.0.3",
+    "@eslint/markdown": "^7.5.1",
     "@types/node": "^25.9.9",
     "@typescript/lib-es2018": "file:types/lib-es2018",
     "@typescript/lib-es2022": "file:types/lib-es2022",
     "@vitest/coverage-v8": "^5.0.5",
     "clean-pkg-json": "^2.0.0",
     "esbuild": "^0.28.2",
-    "eslint": "^10.13.0",
+    "eslint": "^10.17.0",
     "jiti": "^2.7.0",
     "lint-staged": "^17.6.0",
     "simple-git-hooks": "^2.14.0",
