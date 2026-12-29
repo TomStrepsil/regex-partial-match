@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-29
+
 ### Fixed
 
 - `exec()` throws `RangeError` where the engine gives up and returns `null` on a pattern with no `^` and no `y` flag, as JavaScriptCore does for `/(a*)*b|!/` on 26 `a`s followed by `!`, rather than report no match
