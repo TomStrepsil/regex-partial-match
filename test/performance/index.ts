@@ -50,7 +50,10 @@ export const eras: Era<Api, Exports>[] = [
     detect: isClass,
     bind: (exports) => {
       const { isComplete } = exports["."];
-      return { partial: construct(exports), partialReference: construct(exports), needsMore: isComplete && ((partial, match) => !isComplete(partial, match)), hitEnd: undefined };
+      const partial = construct(exports);
+      // The first classes couldn't end a match inside a backreference, and only trying one tells.
+      const partialReference = partial(/^(ab)\1$/).test("aba") ? partial : undefined;
+      return { partial, partialReference, needsMore: isComplete && ((partial, match) => !isComplete(partial, match)), hitEnd: undefined };
     }
   },
   {
@@ -169,7 +172,7 @@ const html = '<custom-widget-container data-id="42" class="active">hello world</
 const agreement = /([ab])\1([ab])\2$/;
 const agreementTail = "aaba";
 /** Only the last `a` can go on to match: the two starts before it disagree with what they captured. Few runs, as one over the long input costs far more. */
-const agreed = { expected: "a", times: 10, makes: "partialReference" } as const;
+const agreed = { expected: "a", times: 10 } as const;
 const looseDate = /^\d{4}-\d{2}-\d{2}/;
 const lookbehindReferences = /^v(a)(b)(?<=\1\2)c/;
 
