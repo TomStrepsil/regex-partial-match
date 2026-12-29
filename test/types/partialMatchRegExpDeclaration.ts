@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-type-annotations -- the annotations are the assertions: each one checks that its value has the declared type, so removing it would leave nothing tested. */
 /* eslint-disable @typescript-eslint/no-unused-vars -- nothing imports this file: `tsc` type-checks it (tsconfig includes test/**), so each declaration is a compile-time assertion, and the `@ts-expect-error` lines fail the build if they stop being errors. Exporting each one only to silence the unused-variable rule would widen the file's surface for no reader. */
 import PartialMatchRegExp, {
   hitEnd,

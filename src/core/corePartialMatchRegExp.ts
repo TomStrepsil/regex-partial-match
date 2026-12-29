@@ -20,7 +20,7 @@ import type { PartialMatchRegExpConstructor } from "../partialMatchRegExp/index.
  *
  * @see {@link https://github.com/TomStrepsil/regex-partial-match#readme | Documentation}
  */
-const PartialMatchRegExp: PartialMatchRegExpConstructor = withModules();
+const PartialMatchRegExp = withModules();
 type PartialMatchRegExp = InstanceType<typeof PartialMatchRegExp>;
 
 export default PartialMatchRegExp;
