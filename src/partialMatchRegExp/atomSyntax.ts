@@ -22,7 +22,10 @@ export const WORD_BOUNDARY_ATOMS = [
 export const isWordBoundaryAtom = (part: Part) =>
   part === WORD_BOUNDARY_ATOMS[0] || part === WORD_BOUNDARY_ATOMS[1];
 
-export const isOptionalAtom = (part: Part | undefined): part is string =>
+type OptionalAtom =
+  `${typeof OPTIONAL_ATOM_OPENING}${string}${typeof DISJUNCTION_TO_END_OF_INPUT}`;
+
+export const isOptionalAtom = (part: Part | undefined): part is OptionalAtom =>
   typeof part === "string" &&
   part.startsWith(OPTIONAL_ATOM_OPENING) &&
   part.endsWith(DISJUNCTION_TO_END_OF_INPUT);

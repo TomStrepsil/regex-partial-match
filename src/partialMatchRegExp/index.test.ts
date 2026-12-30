@@ -5558,9 +5558,11 @@ describe("subclassing without class syntax", () => {
         Sub
       ) as PartialMatchRegExp;
     }
-    Sub.prototype = Object.create(PartialMatchRegExp.prototype, {
-      constructor: { value: Sub }
-    }) as PartialMatchRegExp;
+    Sub.prototype = Object.defineProperty(
+      Object.create(PartialMatchRegExp.prototype) as PartialMatchRegExp,
+      "constructor",
+      { value: Sub }
+    );
 
     expect(Sub(/x^a/m).test("x")).toBe(false);
     expect(Sub(/(a|b)\1/).exec("ab")?.index).toBe(1);

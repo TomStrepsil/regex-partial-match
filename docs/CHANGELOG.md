@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- More precise types in the declaration files of internal modules, with no change to the public API or behaviour
+
 ## [2.2.3] - 2026-12-29
 
 ### Fixed

@@ -53,7 +53,7 @@ interface PartialMatchRegExpConstructor
  *
  * @see {@link https://github.com/TomStrepsil/regex-partial-match#readme | Documentation}
  */
-const PartialMatchRegExp: PartialMatchRegExpConstructor = withModules(
+const PartialMatchRegExp = withModules(
   carets,
   backreferences
 );

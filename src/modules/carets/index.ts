@@ -1,4 +1,3 @@
-import type { Module } from "../../partialMatchRegExp/opaqueModule.ts";
 import {
   CARETS_MODULE,
   defineModule
@@ -13,7 +12,7 @@ import scopeWithModifiers from "../scopeWithModifiers.ts";
  * `withModules` from `regex-partial-match/core` to render `^` exactly as the
  * default `PartialMatchRegExp` does.
  */
-const carets: Module = defineModule({
+const carets = defineModule({
   bit: CARETS_MODULE,
   caret: (source) =>
     source === undefined || needsCaretRules(source)
