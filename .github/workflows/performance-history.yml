@@ -1,0 +1,43 @@
+name: Performance history
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      retry_failed:
+        description: Simulate again each commit or scenario whose simulation failed
+        type: boolean
+        default: false
+
+concurrency:
+  group: performance-history
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  history:
+    name: Simulate and publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # One job for every runtime, not a matrix: each run rewrites the pages for the runtimes it's given, so a job per runtime would remove the others'.
+      - name: Simulate each commit not yet measured
+        uses: TomStrepsil/simulated-benchmarks@v1
+        with:
+          harness: test/performance
+          runtimes: node bun spidermonkey quickjs
+          title: regex-partial-match performance history
+          retry-failed: ${{ inputs.retry_failed || false }}
+          # GitHub Pages serves the gh-pages branch itself, along with the benchmarks and diagrams there.
+          deploy: false

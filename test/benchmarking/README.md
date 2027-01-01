@@ -124,6 +124,29 @@ Numbers are compared as a ratio to the calibration group, not in nanoseconds, so
 
 The baseline is only updated on merges to `main` — PR runs read but do not write the baseline.
 
+## 📈 Performance history
+
+These benchmarks say whether a pull request is slower than `main`. To see what each commit changed, [`performance-history.yml`](../../.github/workflows/performance-history.yml) also simulates every commit on `main` that changes the published package, with [`simulated-benchmarks`](https://github.com/TomStrepsil/simulated-benchmarks). It counts the work done rather than the time taken, so commits measured months apart compare. The JIT is off, so a step means the work changed, not that users will notice ([how far to trust a point](https://github.com/TomStrepsil/simulated-benchmarks#how-far-to-trust-a-point)).
+
+Each JavaScript engine has a history and a page of its own, linked from the others. Costs don't compare between them:
+
+| Runtime      | Engine         | Page                                                                                                       |
+| ------------ | -------------- | ---------------------------------------------------------------------------------------------------------- |
+| Node         | V8             | [`performance/`](https://tomstrepsil.github.io/regex-partial-match/performance/)                           |
+| Bun          | JavaScriptCore | [`performance/bun.html`](https://tomstrepsil.github.io/regex-partial-match/performance/bun.html)           |
+| SpiderMonkey | SpiderMonkey   | [`performance/spidermonkey.html`](https://tomstrepsil.github.io/regex-partial-match/performance/spidermonkey.html) |
+| QuickJS      | QuickJS-ng     | [`performance/quickjs.html`](https://tomstrepsil.github.io/regex-partial-match/performance/quickjs.html)   |
+
+Deno and workerd are left out, as they run V8 too, and followed Node closely when tried.
+
+The scenarios are in [`test/performance/`](../performance/index.ts). They follow the ones here, but through the public API alone, so that they run at every commit since the first. **Any change to a file in that directory simulates the whole history again**, on every runtime, which takes hours. So keep scenario names stable, and keep notes about them here. A run stops starting commits after 5 hours and the next carries on, on a push to `main` or when the workflow is run by hand. Until then the pages show the history before the change.
+
+To try a change to the scenarios first, simulate a few commits locally. That needs Docker, and a clone of `simulated-benchmarks` beside this repository, as it isn't on npm yet:
+
+```sh
+node ../simulated-benchmarks/src/cli.ts measure --harness test/performance --runtimes "node bun" --out /tmp/records <sha>...
+```
+
 ## 📊 Output format
 
 `../../.github/scripts/mitata-to-action-format.ts` converts mitata's JSON output to the `github-action-benchmark` schema:
