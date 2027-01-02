@@ -237,18 +237,22 @@ const run = "a".repeat(12);
 const BACKTRACKS = 20;
 /** At some commits one match takes a hundred times as long as the others here. */
 const SLOW_BACKTRACKS = 1;
-/** Nothing matches in full, as the lookbehind fails at the end of the input. */
+/**
+ * Each pattern ends in a lookbehind the run fails. Versions that judge it
+ * against the input match nothing, once they've tried every split of the run.
+ * Later ones let it hold where the input ends, so they match the whole run.
+ */
 const backtracking = (name: string, pattern: RegExp, times = BACKTRACKS) =>
-  scenario<RegExp, Match>({
+  scenario<{ partial: RegExp; expected: string | undefined }, Match>({
     name,
-    setup: (api) => api.partial(pattern),
-    run(_, partial) {
+    setup: (api) => ({ partial: api.partial(pattern), expected: api.partial(/a(?<=b)/).exec("a")?.[0] === "a" ? run : undefined }),
+    run(_, { partial }) {
       let match: Match = null;
       for (let time = 0; time < times; time++) match = partial.exec(run);
       return match;
     },
-    check: (match) => {
-      if (match !== null && match.index + match[0].length !== run.length) throw new Error(`the match ${JSON.stringify(match[0])} at ${String(match.index)} doesn't reach the end of the input`);
+    check: (match, { expected }) => {
+      equal(match?.[0], expected, "the match");
     }
   });
 
